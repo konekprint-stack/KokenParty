@@ -20,16 +20,13 @@
     .msg-input:focus { border-color: #38bdf8; }
     .msg-input::placeholder { color: #64748b; }
 
-    /* Botones duales: Cámara directa y Galería */
     .upload-buttons { display: flex; flex-direction: column; gap: 10px; }
     .btn-upload { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; border: none; padding: 15px 18px; border-radius: 12px; font-weight: 700; font-size: 1.02rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4); }
     .btn-gallery-pick { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 13px 18px; border-radius: 12px; font-weight: 700; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
     .btn-upload:active, .btn-gallery-pick:active { transform: scale(0.98); }
 
-    /* Ocultado accesible para móviles (evita bloqueos en Android/iOS) */
     .hidden-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; z-index: -1; }
 
-    /* Vista previa antes de subir */
     #previewContainer { display: none; margin-top: 16px; background: #0f172a; border: 1px solid #38bdf8; border-radius: 14px; padding: 14px; }
     #previewImg { width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; margin-bottom: 12px; background: #050811; }
     #previewCount { font-size: 0.85rem; color: #38bdf8; font-weight: 700; margin-bottom: 10px; }
@@ -51,14 +48,12 @@
     .grid-item { position: relative; width: 100%; padding-bottom: 100%; border-radius: 10px; overflow: hidden; background: #1e293b; border: 1px solid #334155; cursor: pointer; }
     .grid-item img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
     
-    /* Modal con Carrusel (flechas + swipe) y Zoom Táctil */
     #imageModal { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.96); flex-direction: column; justify-content: center; align-items: center; padding: 0; overflow: hidden; touch-action: none; }
     #modalImg { max-width: 92%; max-height: 76vh; border-radius: 10px; object-fit: contain; transform-origin: center center; transition: transform 0.15s ease-out; user-select: none; -webkit-user-select: none; will-change: transform; }
     #modalMsg { position: relative; z-index: 10000; color: #f8fafc; font-size: 1rem; margin-top: 14px; max-width: 88%; background: rgba(30, 41, 59, 0.9); padding: 9px 16px; border-radius: 12px; border: 1px solid #334155; display: none; }
     #modalCounter { position: absolute; top: 26px; left: 22px; color: #cbd5e1; font-size: 0.9rem; font-weight: 700; z-index: 10001; background: rgba(30, 41, 59, 0.7); padding: 6px 12px; border-radius: 20px; }
     .modal-close { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.25); color: white; border: none; font-size: 1.6rem; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10001; }
 
-    /* Flechas de navegación del carrusel */
     .carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 1.8rem; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10002; user-select: none; }
     .carousel-nav:active { background: #0284c7; }
     #modalPrev { left: 12px; }
@@ -68,11 +63,8 @@
     .btn-dj-mode { display: none; background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 0.78rem; cursor: pointer; }
     .btn-dj-mode:hover { color: #38bdf8; border-color: #38bdf8; }
 
-    /* =============================================================
-       ESTILOS EXCLUSIVOS MODO PANTALLA SALÓN (?mode=screen)
-       ============================================================= */
     body.screen-mode { padding: 0; overflow: hidden; height: 100vh; width: 100vw; background: #050811; display: flex; justify-content: center; align-items: center; }
-    #screenContainer { display: none; position: relative; width: 100vw; height: 100vh; justify-content: center; align-items: fucenter; overflow: hidden; }
+    #screenContainer { display: none; position: relative; width: 100vw; height: 100vh; justify-content: center; align-items: center; overflow: hidden; }
     
     #screenBackdrop { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; background-size: cover; background-position: center; filter: blur(35px) brightness(0.35); z-index: 1; transition: background-image 0.8s ease; }
     
@@ -82,7 +74,6 @@
     #newPhotoBadge { display: none; position: absolute; top: 30px; left: 40px; z-index: 5; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; padding: 10px 22px; border-radius: 30px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.5px; box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5); animation: pulseBadge 1.5s infinite; }
     @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-    /* Botón discreto de Pantalla Completa en Modo Salón */
     #btnFullscreenToggle {
       position: absolute;
       top: 24px;
@@ -155,7 +146,6 @@
         </div>
       </div>
 
-      <!-- Inputs separados para cámara directa y galería múltiple -->
       <input type="file" id="cameraPicker" class="hidden-file-input" accept="image/*" capture="environment">
       <input type="file" id="galleryPicker" class="hidden-file-input" accept="image/*" multiple>
 
@@ -224,7 +214,7 @@
     // =============================================================
     // 2. DATOS DEL EVENTO (PERSONALIZAR AQUÍ)
     // =============================================================
-    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXl47t4Wnlxy-G_s6Fs3SDJKCBbSb4CDzj-UsV3S3jXDi7V6njolYUN1GAb3F4uVPRUA/exec";
+    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydRk3Rn5LJ-Kv07rj130CZCDQ5rgLjfkkT641IUSdlycLnE38sJ8lz3YtBB3wlcrnSxA/exec";
     var EVENT_TOKEN = "XVPamela";
     var TITULO_EVENTO = "Mis XV Años • Pamela";
     var SUBTITULO_EVENTO = "2026";
@@ -246,6 +236,8 @@
     var colaPrioridad = [];
     var indiceCarrusel = 0;
     var primeraCargaPantalla = true;
+    var timerCarrusel = null;
+    var mostrandoPrioridad = false;
 
     // Variables de Zoom y Deslizamiento (Swipe)
     var escalaZoom = 1;
@@ -331,7 +323,6 @@
         return;
       }
 
-      // Activación directa de cámara y galería hacia Vista Previa
       var btnCamera = document.getElementById('btnCamera');
       var btnGallery = document.getElementById('btnGallery');
       var cameraPicker = document.getElementById('cameraPicker');
@@ -361,7 +352,6 @@
         });
       }
 
-      // Botones de confirmar o cancelar vista previa
       var btnConfirmUpload = document.getElementById('btnConfirmUpload');
       var btnCancelPreview = document.getElementById('btnCancelPreview');
 
@@ -511,17 +501,15 @@
       document.getElementById('screenQrImg').src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=1&data=" + encodeURIComponent(guestUrl);
 
       sincronizarFotosPantalla();
-      setInterval(sincronizarFotosPantalla, 6000);
+      setInterval(sincronizarFotosPantalla, 3000);
       cicloProyeccion();
 
-      // Control del botón discreto de Pantalla Completa
       var btnFs = document.getElementById('btnFullscreenToggle');
       var timerOcultarFs = null;
 
       function alternarPantallaCompleta() {
         var docEl = document.documentElement;
         var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-
         if (!isFull) {
           if (docEl.requestFullscreen) {
             docEl.requestFullscreen().catch(function() {});
@@ -542,7 +530,6 @@
         var isFull = document.fullscreenElement || document.webkitFullscreenElement;
         btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
         btnFs.classList.remove('oculto-auto');
-
         clearTimeout(timerOcultarFs);
         if (isFull) {
           timerOcultarFs = setTimeout(function() {
@@ -555,7 +542,6 @@
         btnFs.addEventListener('click', alternarPantallaCompleta);
         document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
         document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
-
         document.addEventListener('mousemove', function() {
           var isFull = document.fullscreenElement || document.webkitFullscreenElement;
           if (isFull) {
@@ -579,89 +565,6 @@
             fotos.forEach(function(f) { conocidosIds[f.id] = true; });
             listaFotosGlobal = fotos;
             primeraCargaPantalla = false;
-          } else {
-            fotos.forEach(function(f) {
-              if (!conocidosIds[f.id]) {
-                conocidosIds[f.id] = true;
-                colaPrioridad.push(f);
-              }
-            });
-            listaFotosGlobal = fotos;
-          }
-        })
-        .catch(function(err) { console.warn("Reintentando sincronización...", err); });
-    }
-
-    // Agrega esta variable junto a tus variables de Modo Pantalla (arriba en el script)
-    var timerCarrusel = null;
-    var mostrandoPrioridad = false;
-
-    function iniciarModoPantalla() {
-      document.body.classList.add('screen-mode');
-      document.getElementById('guestView').style.display = 'none';
-      document.getElementById('screenContainer').style.display = 'flex';
-
-      var guestUrl = window.location.origin + window.location.pathname;
-      document.getElementById('screenQrImg').src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=1&data=" + encodeURIComponent(guestUrl);
-
-      sincronizarFotosPantalla();
-      // Consulta cada 3 segundos para detectar fotos nuevas casi al instante
-      setInterval(sincronizarFotosPantalla, 3000);
-      cicloProyeccion();
-
-      // (Mantén aquí debajo el código de tu botón btnFullscreenToggle sin cambios)
-      var btnFs = document.getElementById('btnFullscreenToggle');
-      var timerOcultarFs = null;
-
-      function alternarPantallaCompleta() {
-        var docEl = document.documentElement;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-        if (!isFull) {
-          if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function() {});
-          else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-        } else {
-          if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        }
-      }
-
-      function actualizarEstadoBotonFs() {
-        if (!btnFs) return;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-        btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
-        btnFs.classList.remove('oculto-auto');
-        clearTimeout(timerOcultarFs);
-        if (isFull) {
-          timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
-        }
-      }
-
-      if (btnFs) {
-        btnFs.addEventListener('click', alternarPantallaCompleta);
-        document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
-        document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
-        document.addEventListener('mousemove', function() {
-          var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-          if (isFull) {
-            btnFs.classList.remove('oculto-auto');
-            clearTimeout(timerOcultarFs);
-            timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
-          }
-        });
-      }
-    }
-
-    function sincronizarFotosPantalla() {
-      fetchJSONP("action=getGallery&access=" + EVENT_TOKEN)
-        .then(function(res) {
-          if (!res || !res.success) return;
-          var fotos = res.list || [];
-
-          if (primeraCargaPantalla) {
-            fotos.forEach(function(f) { conocidosIds[f.id] = true; });
-            listaFotosGlobal = fotos;
-            primeraCargaPantalla = false;
-            // Arranca la primera foto de inmediato sin esperar el siguiente ciclo
             clearTimeout(timerCarrusel);
             cicloProyeccion();
           } else {
@@ -675,12 +578,10 @@
             listaFotosGlobal = fotos;
 
             if (nuevasDetectadas.length > 0) {
-              // Ordena de más antigua a más reciente dentro del lote nuevo para respetar orden de llegada
               nuevasDetectadas.reverse().forEach(function(f) {
                 colaPrioridad.push(f);
               });
 
-              // Si NO se está mostrando otra foto recién subida, interrumpe la actual de inmediato
               if (!mostrandoPrioridad) {
                 clearTimeout(timerCarrusel);
                 cicloProyeccion();
@@ -700,7 +601,7 @@
         fotoAMostrar = colaPrioridad.shift();
         esNueva = true;
         mostrandoPrioridad = true;
-        indiceCarrusel = 0; // Reinicia el carrusel normal desde las más recientes
+        indiceCarrusel = 0;
       } else {
         mostrandoPrioridad = false;
         if (listaFotosGlobal.length > 0) {
@@ -717,9 +618,40 @@
       var tiempoSiguiente = esNueva ? 10000 : 6000;
       timerCarrusel = setTimeout(cicloProyeccion, tiempoSiguiente);
     }
-      var tiempoSiguiente = esNueva ? 10000 : 6000;
-      timerCarrusel = setTimeout(cicloProyeccion, tiempoSiguiente);
+
+    function mostrarEnPantalla(foto, esNueva) {
+      var welcome = document.getElementById('screenWelcome');
+      var mainImg = document.getElementById('screenMainImg');
+      var backdrop = document.getElementById('screenBackdrop');
+      var badge = document.getElementById('newPhotoBadge');
+      var msgCard = document.getElementById('screenMessageCard');
+      var msgText = document.getElementById('screenMessageText');
+
+      var imgUrl = "https://lh3.googleusercontent.com/d/" + foto.id + "=w1400";
+
+      welcome.style.display = 'none';
+      mainImg.style.opacity = '0';
+      mainImg.classList.remove('zoom-effect');
+
+      setTimeout(function() {
+        mainImg.src = imgUrl;
+        backdrop.style.backgroundImage = "url('" + imgUrl + "')";
+        mainImg.style.display = 'block';
+        mainImg.style.opacity = '1';
+        void mainImg.offsetWidth;
+        mainImg.classList.add('zoom-effect');
+
+        badge.style.display = esNueva ? 'block' : 'none';
+
+        if (foto.message && foto.message.trim() !== "") {
+          msgText.innerText = "“" + foto.message + "”";
+          msgCard.style.display = 'block';
+        } else {
+          msgCard.style.display = 'none';
+        }
+      }, 350);
     }
+
     // -------------------------------------------------------------
     // CONSULTA JSONP CON AISLAMIENTO DE ORIGEN
     // -------------------------------------------------------------
@@ -1029,7 +961,6 @@
                 ctx.drawImage(marcoActivo, 0, 0, targetW, targetH);
               }
 
-              // Estampado de la dedicatoria centrada sobre la imagen
               if (ENABLE_LIVE_SCREEN && mensajeInvitado && mensajeInvitado.trim() !== "") {
                 var textoLimpio = "“" + mensajeInvitado.trim() + "”";
                 ctx.save();
