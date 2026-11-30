@@ -28,6 +28,14 @@
 
     /* Ocultado accesible para móviles (evita bloqueos en Android/iOS) */
     .hidden-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; z-index: -1; }
+
+    /* Vista previa antes de subir */
+    #previewContainer { display: none; margin-top: 16px; background: #0f172a; border: 1px solid #38bdf8; border-radius: 14px; padding: 14px; }
+    #previewImg { width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; margin-bottom: 12px; background: #050811; }
+    #previewCount { font-size: 0.85rem; color: #38bdf8; font-weight: 700; margin-bottom: 10px; }
+    .preview-actions { display: flex; gap: 10px; }
+    .btn-confirm-upload { flex: 2; background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; border: none; padding: 13px; border-radius: 10px; font-weight: 700; font-size: 0.98rem; cursor: pointer; }
+    .btn-cancel-preview { flex: 1; background: #334155; color: #f8fafc; border: none; padding: 13px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
     
     #status { margin-top: 15px; font-size: 0.95rem; font-weight: 600; color: #38bdf8; min-height: 24px; }
     
@@ -64,7 +72,7 @@
        ESTILOS EXCLUSIVOS MODO PANTALLA SALÓN (?mode=screen)
        ============================================================= */
     body.screen-mode { padding: 0; overflow: hidden; height: 100vh; width: 100vw; background: #050811; display: flex; justify-content: center; align-items: center; }
-    #screenContainer { display: none; position: relative; width: 100vw; height: 100vh; justify-content: center; align-items: center; overflow: hidden; }
+    #screenContainer { display: none; position: relative; width: 100vw; height: 100vh; justify-content: center; align-items: fucenter; overflow: hidden; }
     
     #screenBackdrop { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; background-size: cover; background-position: center; filter: blur(35px) brightness(0.35); z-index: 1; transition: background-image 0.8s ease; }
     
@@ -74,16 +82,6 @@
     #newPhotoBadge { display: none; position: absolute; top: 30px; left: 40px; z-index: 5; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; padding: 10px 22px; border-radius: 30px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.5px; box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5); animation: pulseBadge 1.5s infinite; }
     @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-    #screenMessageCard { display: none; position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 4; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.4); padding: 18px 34px; border-radius: 20px; max-width: 72vw; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
-    #screenMessageText { font-size: 1.7rem; font-weight: 700; color: #ffffff; line-height: 1.3; }
-
-    #screenQrCorner { position: absolute; bottom: 30px; right: 30px; z-index: 5; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; padding: 12px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; width: 145px; }
-    #screenQrCorner img { width: 110px; height: 110px; border-radius: 8px; background: #fff; padding: 4px; }
-    #screenQrCorner span { font-size: 0.72rem; color: #38bdf8; font-weight: 700; margin-top: 8px; line-height: 1.2; text-align: center; }
-
-    #screenWelcome { position: relative; z-index: 3; text-align: center; padding: 40px; }
-    #screenWelcome h2 { font-size: 3.2rem; color: #ffffff; margin-bottom: 15px; }
-    #screenWelcome p { font-size: 1.4rem; color: #94a3b8; }
     /* Botón discreto de Pantalla Completa en Modo Salón */
     #btnFullscreenToggle {
       position: absolute;
@@ -113,6 +111,17 @@
       opacity: 0;
       pointer-events: none;
     }
+
+    #screenMessageCard { display: none; position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 4; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.4); padding: 18px 34px; border-radius: 20px; max-width: 72vw; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
+    #screenMessageText { font-size: 1.7rem; font-weight: 700; color: #ffffff; line-height: 1.3; }
+
+    #screenQrCorner { position: absolute; bottom: 30px; right: 30px; z-index: 5; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; padding: 12px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; width: 145px; }
+    #screenQrCorner img { width: 110px; height: 110px; border-radius: 8px; background: #fff; padding: 4px; }
+    #screenQrCorner span { font-size: 0.72rem; color: #38bdf8; font-weight: 700; margin-top: 8px; line-height: 1.2; text-align: center; }
+
+    #screenWelcome { position: relative; z-index: 3; text-align: center; padding: 40px; }
+    #screenWelcome h2 { font-size: 3.2rem; color: #ffffff; margin-bottom: 15px; }
+    #screenWelcome p { font-size: 1.4rem; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -134,6 +143,16 @@
       <div class="upload-buttons" id="uploadButtonsGroup">
         <button type="button" id="btnCamera" class="btn-upload">📷 Tomar Foto Ahora</button>
         <button type="button" id="btnGallery" class="btn-gallery-pick">🖼️ Elegir de mi Galería</button>
+      </div>
+
+      <!-- Vista previa antes de enviar -->
+      <div id="previewContainer">
+        <p id="previewCount">Vista previa de tu postal</p>
+        <img id="previewImg" src="" alt="Vista previa">
+        <div class="preview-actions">
+          <button type="button" id="btnCancelPreview" class="btn-cancel-preview">✕ Cancelar</button>
+          <button type="button" id="btnConfirmUpload" class="btn-confirm-upload">🚀 Subir Foto</button>
+        </div>
       </div>
 
       <!-- Inputs separados para cámara directa y galería múltiple -->
@@ -166,6 +185,7 @@
   <div id="screenContainer">
     <div id="screenBackdrop"></div>
     <div id="newPhotoBadge">✨ ¡Recién subida en vivo!</div>
+    <button type="button" id="btnFullscreenToggle" title="Activar o salir de Pantalla Completa">⛶ Pantalla Completa</button>
     
     <div id="screenWelcome">
       <div class="badge" style="font-size: 1.1rem; padding: 8px 20px;">KonekParty Live</div>
@@ -216,6 +236,7 @@
     var cargaMarcosPromesa = null;
     var subiendoActualmente = false;
     var listaFotosGlobal = [];
+    var archivosPendientes = [];
     var indiceModalActual = 0;
 
     // Control de Modo Pantalla
@@ -266,7 +287,7 @@
 
       if (modal && img && item) {
         resetearZoom();
-        img.src = "https://drive.google.com/thumbnail?sz=w1600&id=" + item.id;
+        img.src = "https://lh3.googleusercontent.com/d/" + item.id + "=w1400";
         if (counterEl) {
           counterEl.innerText = (idx + 1) + " / " + listaFotosGlobal.length;
         }
@@ -309,61 +330,8 @@
         iniciarModoPantalla();
         return;
       }
-// Control del botón discreto de Pantalla Completa
-      var btnFs = document.getElementById('btnFullscreenToggle');
-      var timerOcultarFs = null;
 
-      function alternarPantallaCompleta() {
-        var docEl = document.documentElement;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-
-        if (!isFull) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(function() {});
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
-          }
-        } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(function() {});
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
-        }
-      }
-
-      function actualizarEstadoBotonFs() {
-        if (!btnFs) return;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-        btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
-        btnFs.classList.remove('oculto-auto');
-
-        clearTimeout(timerOcultarFs);
-        if (isFull) {
-          timerOcultarFs = setTimeout(function() {
-            btnFs.classList.add('oculto-auto');
-          }, 2500);
-        }
-      }
-
-      if (btnFs) {
-        btnFs.addEventListener('click', alternarPantallaCompleta);
-        document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
-        document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
-
-        // Reaparece 2.5 segundos si el DJ mueve el mouse en pantalla completa
-        document.addEventListener('mousemove', function() {
-          var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-          if (isFull) {
-            btnFs.classList.remove('oculto-auto');
-            clearTimeout(timerOcultarFs);
-            timerOcultarFs = setTimeout(function() {
-              btnFs.classList.add('oculto-auto');
-            }, 2500);
-          }
-        });
-      }
-      // Activación directa de cámara y galería
+      // Activación directa de cámara y galería hacia Vista Previa
       var btnCamera = document.getElementById('btnCamera');
       var btnGallery = document.getElementById('btnGallery');
       var cameraPicker = document.getElementById('cameraPicker');
@@ -376,7 +344,7 @@
         });
         cameraPicker.addEventListener('change', function(e) {
           if (e.target.files && e.target.files.length > 0) {
-            startUpload(e.target.files);
+            prepararVistaPrevia(e.target.files);
           }
         });
       }
@@ -388,8 +356,30 @@
         });
         galleryPicker.addEventListener('change', function(e) {
           if (e.target.files && e.target.files.length > 0) {
-            startUpload(e.target.files);
+            prepararVistaPrevia(e.target.files);
           }
+        });
+      }
+
+      // Botones de confirmar o cancelar vista previa
+      var btnConfirmUpload = document.getElementById('btnConfirmUpload');
+      var btnCancelPreview = document.getElementById('btnCancelPreview');
+
+      if (btnConfirmUpload) {
+        btnConfirmUpload.addEventListener('click', function() {
+          if (archivosPendientes.length > 0) {
+            document.getElementById('previewContainer').style.display = 'none';
+            startUpload(archivosPendientes);
+          }
+        });
+      }
+
+      if (btnCancelPreview) {
+        btnCancelPreview.addEventListener('click', function() {
+          archivosPendientes = [];
+          document.getElementById('previewContainer').style.display = 'none';
+          document.getElementById('previewImg').src = '';
+          document.getElementById('status').innerText = '';
         });
       }
 
@@ -404,7 +394,6 @@
       if (modalPrev) modalPrev.addEventListener('click', function(e) { e.stopPropagation(); navegarCarruselModal(-1); });
       if (modalNext) modalNext.addEventListener('click', function(e) { e.stopPropagation(); navegarCarruselModal(1); });
 
-      // Teclado izquierdo/derecho en PC
       document.addEventListener('keydown', function(e) {
         var modal = document.getElementById('imageModal');
         if (modal && modal.style.display === 'flex') {
@@ -524,6 +513,60 @@
       sincronizarFotosPantalla();
       setInterval(sincronizarFotosPantalla, 6000);
       cicloProyeccion();
+
+      // Control del botón discreto de Pantalla Completa
+      var btnFs = document.getElementById('btnFullscreenToggle');
+      var timerOcultarFs = null;
+
+      function alternarPantallaCompleta() {
+        var docEl = document.documentElement;
+        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+
+        if (!isFull) {
+          if (docEl.requestFullscreen) {
+            docEl.requestFullscreen().catch(function() {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(function() {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      }
+
+      function actualizarEstadoBotonFs() {
+        if (!btnFs) return;
+        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+        btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
+        btnFs.classList.remove('oculto-auto');
+
+        clearTimeout(timerOcultarFs);
+        if (isFull) {
+          timerOcultarFs = setTimeout(function() {
+            btnFs.classList.add('oculto-auto');
+          }, 2500);
+        }
+      }
+
+      if (btnFs) {
+        btnFs.addEventListener('click', alternarPantallaCompleta);
+        document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
+        document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
+
+        document.addEventListener('mousemove', function() {
+          var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+          if (isFull) {
+            btnFs.classList.remove('oculto-auto');
+            clearTimeout(timerOcultarFs);
+            timerOcultarFs = setTimeout(function() {
+              btnFs.classList.add('oculto-auto');
+            }, 2500);
+          }
+        });
+      }
     }
 
     function sincronizarFotosPantalla() {
@@ -575,11 +618,10 @@
       var mainImg = document.getElementById('screenMainImg');
       var backdrop = document.getElementById('screenBackdrop');
       var badge = document.getElementById('newPhotoBadge');
-      <button type="button" id="btnFullscreenToggle" title="Activar o salir de Pantalla Completa">⛶ Pantalla Completa</button>
       var msgCard = document.getElementById('screenMessageCard');
       var msgText = document.getElementById('screenMessageText');
 
-      var imgUrl = "https://drive.google.com/thumbnail?sz=w1600&id=" + foto.id;
+      var imgUrl = "https://lh3.googleusercontent.com/d/" + foto.id + "=w1400";
 
       welcome.style.display = 'none';
       mainImg.style.opacity = '0';
@@ -603,60 +645,7 @@
         }
       }, 350);
     }
-// Control del botón discreto de Pantalla Completa
-      var btnFs = document.getElementById('btnFullscreenToggle');
-      var timerOcultarFs = null;
 
-      function alternarPantallaCompleta() {
-        var docEl = document.documentElement;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-
-        if (!isFull) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(function() {});
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
-          }
-        } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(function() {});
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
-        }
-      }
-
-      function actualizarEstadoBotonFs() {
-        if (!btnFs) return;
-        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-        btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
-        btnFs.classList.remove('oculto-auto');
-
-        clearTimeout(timerOcultarFs);
-        if (isFull) {
-          timerOcultarFs = setTimeout(function() {
-            btnFs.classList.add('oculto-auto');
-          }, 2500);
-        }
-      }
-
-      if (btnFs) {
-        btnFs.addEventListener('click', alternarPantallaCompleta);
-        document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
-        document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
-
-        // Reaparece 2.5 segundos si el DJ mueve el mouse en pantalla completa
-        document.addEventListener('mousemove', function() {
-          var isFull = document.fullscreenElement || document.webkitFullscreenElement;
-          if (isFull) {
-            btnFs.classList.remove('oculto-auto');
-            clearTimeout(timerOcultarFs);
-            timerOcultarFs = setTimeout(function() {
-              btnFs.classList.add('oculto-auto');
-            }, 2500);
-          }
-        });
-      }
     // -------------------------------------------------------------
     // CONSULTA JSONP CON AISLAMIENTO DE ORIGEN
     // -------------------------------------------------------------
@@ -731,7 +720,7 @@
 
           container.innerHTML = fotos.map(function(img, idx) {
             return '<div class="grid-item" onclick="mostrarFotoEnModal(' + idx + ')">' +
-                     '<img src="https://drive.google.com/thumbnail?sz=w400&id=' + img.id + '" loading="lazy" alt="Foto">' +
+                     '<img src="https://lh3.googleusercontent.com/d/' + img.id + '=w500" loading="lazy" alt="Foto">' +
                    '</div>';
           }).join('');
         })
@@ -741,8 +730,36 @@
     }
 
     // -------------------------------------------------------------
-    // PROCESAMIENTO Y SUBIDA
+    // VISTA PREVIA Y PROCESAMIENTO SEGURO
     // -------------------------------------------------------------
+    async function prepararVistaPrevia(fileList) {
+      archivosPendientes = Array.from(fileList);
+      if (archivosPendientes.length === 0) return;
+
+      var status = document.getElementById('status');
+      var previewBox = document.getElementById('previewContainer');
+      var previewImg = document.getElementById('previewImg');
+      var previewCount = document.getElementById('previewCount');
+      var msgInput = document.getElementById('guestMessage');
+      var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+
+      status.style.color = "#38bdf8";
+      status.innerText = "🎨 Generando vista previa con marco...";
+
+      try {
+        var framedPreview = await processWithFrame(archivosPendientes[0], mensajeUsuario);
+        previewImg.src = framedPreview;
+        previewCount.innerText = archivosPendientes.length > 1
+          ? "Vista previa (1 de " + archivosPendientes.length + " fotos seleccionadas)"
+          : "Así se verá tu foto en la galería y pantalla:";
+        previewBox.style.display = "block";
+        status.innerText = "";
+      } catch (err) {
+        status.style.color = "#f87171";
+        status.innerText = "⚠️ No se pudo generar la vista previa: " + err.message;
+      }
+    }
+
     async function startUpload(fileList) {
       if (!fileList || fileList.length === 0) return;
       var files = Array.from(fileList);
@@ -791,6 +808,7 @@
       }
 
       subiendoActualmente = false;
+      archivosPendientes = [];
       btnsGroup.style.pointerEvents = "auto";
       btnsGroup.style.opacity = "1";
       if (msgInput) msgInput.value = "";
@@ -845,9 +863,8 @@
       }
     }
 
-  async function cargarImagenSegura(url) {
+    async function cargarImagenSegura(url) {
       if (!url) return null;
-      // Si ya es Data URI (Base64), cargarla directo sin CORS
       if (url.indexOf("data:") === 0) {
         return new Promise(function(resolve) {
           var img = new Image();
@@ -856,7 +873,6 @@
           img.src = url;
         });
       }
-      // Si es URL externa (como el QR), descargarla como Blob local para no contaminar el canvas
       try {
         var resp = await fetch(url);
         var blob = await resp.blob();
