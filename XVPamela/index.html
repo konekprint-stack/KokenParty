@@ -632,6 +632,29 @@
       }
     }
 
+    function dibujarTextoMultilinea(ctx, texto, x, yMax, maxWidth, lineHeight) {
+      var palabras = texto.split(' ');
+      var linea = '';
+      var lineas = [];
+
+      for (var n = 0; n < palabras.length; n++) {
+        var prueba = linea + palabras[n] + ' ';
+        var ancho = ctx.measureText(prueba).width;
+        if (ancho > maxWidth && n > 0) {
+          lineas.push(linea.trim());
+          linea = palabras[n] + ' ';
+        } else {
+          linea = prueba;
+        }
+      }
+      lineas.push(linea.trim());
+
+      for (var i = lineas.length - 1; i >= 0; i--) {
+        var offsetLineas = (lineas.length - 1 - i) * lineHeight;
+        ctx.fillText(lineas[i], x, yMax - offsetLineas);
+      }
+    }
+
     async function processWithFrame(file, mensajeInvitado) {
       if (!marcoVertical || !marcoHorizontal || !marcoVertical.complete || !marcoHorizontal.complete) {
         if (!cargaMarcosPromesa) cargaMarcosPromesa = obtenerMarcosServidor();
@@ -686,9 +709,7 @@
                   ctx.drawImage(marcoActivo, 0, 0, targetW, targetH);
                 }
 
-                // =========================================================
-                // ESTAMPADO DE DEDICATORIA CENTRADA EN EL MARCO
-                // =========================================================
+                // Estampado de la dedicatoria centrada sobre la imagen
                 if (ENABLE_LIVE_SCREEN && mensajeInvitado && mensajeInvitado.trim() !== "") {
                   var textoLimpio = "“" + mensajeInvitado.trim() + "”";
                   ctx.save();
@@ -812,7 +833,6 @@
         reader.readAsDataURL(file);
       });
     }
-
     function uploadToAppsScript(action, base64Data, fileName, message) {
       var params = new URLSearchParams();
       params.append("action", action);
