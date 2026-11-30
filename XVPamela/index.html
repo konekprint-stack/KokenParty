@@ -229,6 +229,7 @@
     var subiendoActualmente = false;
     var listaFotosGlobal = [];
     var archivosPendientes = [];
+    var mensajePendienteGlobal = "";
     var indiceModalActual = 0;
 
     // Control de Modo Pantalla
@@ -756,13 +757,16 @@
       var previewImg = document.getElementById('previewImg');
       var previewCount = document.getElementById('previewCount');
       var msgInput = document.getElementById('guestMessage');
+      
+      // Captura el mensaje en el momento exacto y lo respalda en memoria
       var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      mensajePendienteGlobal = mensajeUsuario;
 
       status.style.color = "#38bdf8";
       status.innerText = "🎨 Generando vista previa con marco...";
 
       try {
-        var framedPreview = await processWithFrame(archivosPendientes[0], mensajeUsuario);
+        var framedPreview = await processWithFrame(archivosPendientes[0], mensajePendienteGlobal);
         previewImg.src = framedPreview;
         previewCount.innerText = archivosPendientes.length > 1
           ? "Vista previa (1 de " + archivosPendientes.length + " fotos seleccionadas)"
@@ -774,40 +778,11 @@
         status.innerText = "⚠️ No se pudo generar la vista previa: " + err.message;
       }
     }
-
-    function compressOriginalImage(file) {
-      return new Promise(function(resolve, reject) {
-        var reader = new FileReader();
-        reader.onerror = function() { reject(new Error("No se pudo leer archivo original")); };
-        reader.onload = function(e) {
-          var img = new Image();
-          img.onerror = function() { resolve(e.target.result); };
-          img.onload = function() {
-            var maxDim = 1600;
-            var w = img.width;
-            var h = img.height;
-            if (w > maxDim || h > maxDim) {
-              var ratio = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * ratio);
-              h = Math.round(h * ratio);
-            }
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
     async function startUpload(fileList) {
       if (!fileList || fileList.length === 0) return;
       var files = Array.from(fileList);
-
+      var mensajeActualInput = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      var mensajeUsuario = mensajeActualInput !== "" ? mensajeActualInput : mensajePendienteGlobal;
       var status = document.getElementById('status');
       var pWrapper = document.getElementById('progressWrapper');
       var pBar = document.getElementById('progressBar');
