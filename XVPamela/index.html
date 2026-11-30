@@ -14,16 +14,20 @@
     
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 22px 16px; max-width: 440px; margin: 25px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     
-    /* Campo de dedicatoria opcional (controlado por ENABLE_LIVE_SCREEN) */
     .msg-box { margin-bottom: 14px; text-align: left; display: none; }
     .msg-label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
     .msg-input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #ffffff; padding: 11px 14px; border-radius: 10px; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
     .msg-input:focus { border-color: #38bdf8; }
     .msg-input::placeholder { color: #64748b; }
 
-    .btn-upload { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; border: none; padding: 15px 20px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; display: block; width: 100%; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4); }
-    .btn-upload:active { transform: scale(0.98); }
-    input[type="file"] { display: none; }
+    /* Botones duales: Cámara directa y Galería */
+    .upload-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .btn-upload { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; border: none; padding: 15px 18px; border-radius: 12px; font-weight: 700; font-size: 1.02rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4); }
+    .btn-gallery-pick { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 13px 18px; border-radius: 12px; font-weight: 700; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+    .btn-upload:active, .btn-gallery-pick:active { transform: scale(0.98); }
+
+    /* Ocultado accesible para móviles (evita bloqueos en Android/iOS) */
+    .hidden-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; z-index: -1; }
     
     #status { margin-top: 15px; font-size: 0.95rem; font-weight: 600; color: #38bdf8; min-height: 24px; }
     
@@ -39,11 +43,18 @@
     .grid-item { position: relative; width: 100%; padding-bottom: 100%; border-radius: 10px; overflow: hidden; background: #1e293b; border: 1px solid #334155; cursor: pointer; }
     .grid-item img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
     
-    /* Modal con soporte para Zoom Táctil */
-    #imageModal { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.95); flex-direction: column; justify-content: center; align-items: center; padding: 0; overflow: hidden; touch-action: none; }
-    #modalImg { max-width: 95%; max-height: 78vh; border-radius: 10px; object-fit: contain; transform-origin: center center; transition: transform 0.15s ease-out; user-select: none; -webkit-user-select: none; will-change: transform; }
-    #modalMsg { position: relative; z-index: 10000; color: #f8fafc; font-size: 1.05rem; margin-top: 14px; max-width: 90%; background: rgba(30, 41, 59, 0.9); padding: 10px 18px; border-radius: 12px; border: 1px solid #334155; display: none; }
-    .modal-close { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.25); color: white; border: none; font-size: 1.8rem; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10001; }
+    /* Modal con Carrusel (flechas + swipe) y Zoom Táctil */
+    #imageModal { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.96); flex-direction: column; justify-content: center; align-items: center; padding: 0; overflow: hidden; touch-action: none; }
+    #modalImg { max-width: 92%; max-height: 76vh; border-radius: 10px; object-fit: contain; transform-origin: center center; transition: transform 0.15s ease-out; user-select: none; -webkit-user-select: none; will-change: transform; }
+    #modalMsg { position: relative; z-index: 10000; color: #f8fafc; font-size: 1rem; margin-top: 14px; max-width: 88%; background: rgba(30, 41, 59, 0.9); padding: 9px 16px; border-radius: 12px; border: 1px solid #334155; display: none; }
+    #modalCounter { position: absolute; top: 26px; left: 22px; color: #cbd5e1; font-size: 0.9rem; font-weight: 700; z-index: 10001; background: rgba(30, 41, 59, 0.7); padding: 6px 12px; border-radius: 20px; }
+    .modal-close { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.25); color: white; border: none; font-size: 1.6rem; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10001; }
+
+    /* Flechas de navegación del carrusel */
+    .carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 1.8rem; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10002; user-select: none; }
+    .carousel-nav:active { background: #0284c7; }
+    #modalPrev { left: 12px; }
+    #modalNext { right: 12px; }
 
     footer { margin-top: 45px; font-size: 0.8rem; color: #64748b; display: flex; justify-content: center; align-items: center; gap: 10px; }
     .btn-dj-mode { display: none; background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 0.78rem; cursor: pointer; }
@@ -82,18 +93,24 @@
     <header>
       <div class="badge">KonekParty Live</div>
       <h1>Galería del Evento 🎉</h1>
-      <p class="subtitle">Toca cualquier foto para verla en grande</p>
+      <p class="subtitle">Toca cualquier foto para abrir el carrusel</p>
     </header>
 
     <div class="card">
-      <!-- Caja de dedicatoria (visible solo si ENABLE_LIVE_SCREEN = true) -->
       <div class="msg-box" id="messageContainer">
-        <label for="guestMessage" class="msg-label">✍️ Dedicatoria (saldrá en las pantallas del salón):</label>
+        <label for="guestMessage" class="msg-label">✍️ Dedicatoria (se estampará en tu foto y pantallas):</label>
         <input type="text" id="guestMessage" class="msg-input" maxlength="110" placeholder="Ej. ¡Muchas felicidades! Qué gran fiesta 🎉">
       </div>
 
-      <label for="filePicker" id="btnUploadLabel" class="btn-upload">📸 Tomar o Subir Fotos</label>
-      <input type="file" id="filePicker" accept="image/*" multiple>
+      <div class="upload-buttons" id="uploadButtonsGroup">
+        <button type="button" id="btnCamera" class="btn-upload">📷 Tomar Foto Ahora</button>
+        <button type="button" id="btnGallery" class="btn-gallery-pick">🖼️ Elegir de mi Galería</button>
+      </div>
+
+      <!-- Inputs separados para cámara directa y galería múltiple -->
+      <input type="file" id="cameraPicker" class="hidden-file-input" accept="image/*" capture="environment">
+      <input type="file" id="galleryPicker" class="hidden-file-input" accept="image/*" multiple>
+
       <div id="status"></div>
       <div class="progress-wrapper" id="progressWrapper">
         <div class="progress-bar" id="progressBar"></div>
@@ -139,10 +156,13 @@
     </div>
   </div>
 
-  <!-- MODAL AMPLIACIÓN INVITADOS -->
+  <!-- MODAL CARRUSEL + ZOOM PARA INVITADOS -->
   <div id="imageModal">
+    <span id="modalCounter">1 / 1</span>
     <button class="modal-close" id="modalCloseBtn">✕</button>
+    <button class="carousel-nav" id="modalPrev">‹</button>
     <img id="modalImg" src="" alt="Foto ampliada">
+    <button class="carousel-nav" id="modalNext">›</button>
     <p id="modalMsg"></p>
   </div>
   
@@ -155,7 +175,7 @@
     // =============================================================
     // 2. DATOS DEL EVENTO (PERSONALIZAR AQUÍ)
     // =============================================================
-    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysKM5vlKo3ZJI36hI2tMHfkxlTwRL6I0QE2U4n737GP1ru7rFSwesqEJ1BqHFdqMZ_Aw/exec";
+    var SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT_EXEC";
     var EVENT_TOKEN = "XVPamela";
     var TITULO_EVENTO = "Mis XV Años • Pamela";
     var SUBTITULO_EVENTO = "2026";
@@ -167,6 +187,7 @@
     var cargaMarcosPromesa = null;
     var subiendoActualmente = false;
     var listaFotosGlobal = [];
+    var indiceModalActual = 0;
 
     // Control de Modo Pantalla
     var urlParams = new URLSearchParams(window.location.search);
@@ -176,12 +197,13 @@
     var indiceCarrusel = 0;
     var primeraCargaPantalla = true;
 
-    // Variables de Zoom Táctil
+    // Variables de Zoom y Deslizamiento (Swipe)
     var escalaZoom = 1;
     var posX = 0;
     var posY = 0;
     var inicioX = 0;
     var inicioY = 0;
+    var swipeStartX = 0;
     var distInicialDedos = 0;
     var arrastrando = false;
     var ultimoToque = 0;
@@ -200,21 +222,37 @@
       aplicarTransformacion();
     }
 
-    function openModal(id, msg) {
+    function mostrarFotoEnModal(idx) {
+      if (!listaFotosGlobal || listaFotosGlobal.length === 0) return;
+      if (idx < 0) idx = listaFotosGlobal.length - 1;
+      if (idx >= listaFotosGlobal.length) idx = 0;
+
+      indiceModalActual = idx;
+      var item = listaFotosGlobal[idx];
+
       var modal = document.getElementById('imageModal');
       var img = document.getElementById('modalImg');
       var msgEl = document.getElementById('modalMsg');
-      if (modal && img) {
+      var counterEl = document.getElementById('modalCounter');
+
+      if (modal && img && item) {
         resetearZoom();
-        img.src = "https://drive.google.com/thumbnail?sz=w1600&id=" + id;
-        if (ENABLE_LIVE_SCREEN && msg && msg.trim() !== "") {
-          msgEl.innerText = "💬 " + msg;
+        img.src = "https://drive.google.com/thumbnail?sz=w1600&id=" + item.id;
+        if (counterEl) {
+          counterEl.innerText = (idx + 1) + " / " + listaFotosGlobal.length;
+        }
+        if (ENABLE_LIVE_SCREEN && item.message && item.message.trim() !== "") {
+          msgEl.innerText = "💬 " + item.message;
           msgEl.style.display = "block";
         } else {
           msgEl.style.display = "none";
         }
         modal.style.display = 'flex';
       }
+    }
+
+    function navegarCarruselModal(delta) {
+      mostrarFotoEnModal(indiceModalActual + delta);
     }
 
     function closeModal() {
@@ -243,10 +281,33 @@
         return;
       }
 
-      var filePicker = document.getElementById('filePicker');
-      if (filePicker) {
-        filePicker.addEventListener('change', function() {
-          startUpload(this.files);
+      // Activación directa de cámara y galería
+      var btnCamera = document.getElementById('btnCamera');
+      var btnGallery = document.getElementById('btnGallery');
+      var cameraPicker = document.getElementById('cameraPicker');
+      var galleryPicker = document.getElementById('galleryPicker');
+
+      if (btnCamera && cameraPicker) {
+        btnCamera.addEventListener('click', function() {
+          cameraPicker.value = "";
+          cameraPicker.click();
+        });
+        cameraPicker.addEventListener('change', function(e) {
+          if (e.target.files && e.target.files.length > 0) {
+            startUpload(e.target.files);
+          }
+        });
+      }
+
+      if (btnGallery && galleryPicker) {
+        btnGallery.addEventListener('click', function() {
+          galleryPicker.value = "";
+          galleryPicker.click();
+        });
+        galleryPicker.addEventListener('change', function(e) {
+          if (e.target.files && e.target.files.length > 0) {
+            startUpload(e.target.files);
+          }
         });
       }
 
@@ -255,6 +316,21 @@
 
       var modalCloseBtn = document.getElementById('modalCloseBtn');
       if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+
+      var modalPrev = document.getElementById('modalPrev');
+      var modalNext = document.getElementById('modalNext');
+      if (modalPrev) modalPrev.addEventListener('click', function(e) { e.stopPropagation(); navegarCarruselModal(-1); });
+      if (modalNext) modalNext.addEventListener('click', function(e) { e.stopPropagation(); navegarCarruselModal(1); });
+
+      // Teclado izquierdo/derecho en PC
+      document.addEventListener('keydown', function(e) {
+        var modal = document.getElementById('imageModal');
+        if (modal && modal.style.display === 'flex') {
+          if (e.key === 'ArrowLeft') navegarCarruselModal(-1);
+          if (e.key === 'ArrowRight') navegarCarruselModal(1);
+          if (e.key === 'Escape') closeModal();
+        }
+      });
 
       var imageModal = document.getElementById('imageModal');
       var modalImg = document.getElementById('modalImg');
@@ -270,6 +346,7 @@
               e.touches[0].clientY - e.touches[1].clientY
             );
           } else if (e.touches.length === 1) {
+            swipeStartX = e.touches[0].clientX;
             var ahora = Date.now();
             if (ahora - ultimoToque < 300) {
               if (escalaZoom > 1) {
@@ -315,6 +392,14 @@
         }, { passive: false });
 
         imageModal.addEventListener('touchend', function(e) {
+          if (e.touches.length === 0 && escalaZoom === 1 && swipeStartX > 0 && e.changedTouches.length === 1) {
+            var diffX = e.changedTouches[0].clientX - swipeStartX;
+            if (Math.abs(diffX) > 55) {
+              if (diffX < 0) navegarCarruselModal(1);
+              else navegarCarruselModal(-1);
+            }
+          }
+          swipeStartX = 0;
           if (e.touches.length < 2) distInicialDedos = 0;
           if (e.touches.length === 0) arrastrando = false;
           if (escalaZoom < 1) resetearZoom();
@@ -509,7 +594,7 @@
           }
 
           container.innerHTML = fotos.map(function(img, idx) {
-            return '<div class="grid-item" onclick="abrirFotoDesdeIndice(' + idx + ')">' +
+            return '<div class="grid-item" onclick="mostrarFotoEnModal(' + idx + ')">' +
                      '<img src="https://drive.google.com/thumbnail?sz=w400&id=' + img.id + '" loading="lazy" alt="Foto">' +
                    '</div>';
           }).join('');
@@ -519,30 +604,24 @@
         });
     }
 
-    function abrirFotoDesdeIndice(idx) {
-      var item = listaFotosGlobal[idx];
-      if (item) openModal(item.id, item.message || "");
-    }
-
     // -------------------------------------------------------------
     // PROCESAMIENTO Y SUBIDA
     // -------------------------------------------------------------
-    async function startUpload(files) {
-      if (!files || files.length === 0) return;
+    async function startUpload(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      var files = Array.from(fileList);
 
       var status = document.getElementById('status');
       var pWrapper = document.getElementById('progressWrapper');
       var pBar = document.getElementById('progressBar');
       var warningText = document.getElementById('uploadWarning');
-      var uploadLabel = document.getElementById('btnUploadLabel');
+      var btnsGroup = document.getElementById('uploadButtonsGroup');
       var msgInput = document.getElementById('guestMessage');
       var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
-      var originalBase64 = await readFileAsDataURL(file);
-      var framedBase64 = await processWithFrame(file, mensajeUsuario);
 
       subiendoActualmente = true;
-      uploadLabel.style.pointerEvents = "none";
-      uploadLabel.style.opacity = "0.6";
+      btnsGroup.style.pointerEvents = "none";
+      btnsGroup.style.opacity = "0.6";
       pWrapper.style.display = "block";
       warningText.style.display = "block";
       pBar.style.width = "0%";
@@ -556,7 +635,7 @@
 
         try {
           var originalBase64 = await readFileAsDataURL(file);
-          var framedBase64 = await processWithFrame(file);
+          var framedBase64 = await processWithFrame(file, mensajeUsuario);
 
           status.innerText = '☁️ Guardando respaldo ' + (i + 1) + ' de ' + files.length + '...';
           await uploadToAppsScript("uploadBackup", originalBase64, "RAW_" + file.name, "");
@@ -576,9 +655,8 @@
       }
 
       subiendoActualmente = false;
-      uploadLabel.style.pointerEvents = "auto";
-      uploadLabel.style.opacity = "1";
-      document.getElementById('filePicker').value = "";
+      btnsGroup.style.pointerEvents = "auto";
+      btnsGroup.style.opacity = "1";
       if (msgInput) msgInput.value = "";
 
       if (subidasConExito === files.length) {
@@ -606,30 +684,6 @@
         reader.onerror = function() { reject(new Error("No se pudo leer archivo original")); };
         reader.readAsDataURL(file);
       });
-    }
-
-    function dibujarTextoMultilinea(ctx, texto, x, yMax, maxWidth, lineHeight) {
-      var palabras = texto.split(' ');
-      var linea = '';
-      var lineas = [];
-
-      for (var n = 0; n < palabras.length; n++) {
-        var prueba = linea + palabras[n] + ' ';
-        var ancho = ctx.measureText(prueba).width;
-        if (ancho > maxWidth && n > 0) {
-          lineas.push(linea.trim());
-          linea = palabras[n] + ' ';
-        } else {
-          linea = prueba;
-        }
-      }
-      lineas.push(linea.trim());
-
-      // Dibuja de abajo hacia arriba para que nunca invada el título inferior
-      for (var i = lineas.length - 1; i >= 0; i--) {
-        var offsetLineas = (lineas.length - 1 - i) * lineHeight;
-        ctx.fillText(lineas[i], x, yMax - offsetLineas);
-      }
     }
 
     function dibujarTextoMultilinea(ctx, texto, x, yMax, maxWidth, lineHeight) {
@@ -833,6 +887,7 @@
         reader.readAsDataURL(file);
       });
     }
+
     function uploadToAppsScript(action, base64Data, fileName, message) {
       var params = new URLSearchParams();
       params.append("action", action);
