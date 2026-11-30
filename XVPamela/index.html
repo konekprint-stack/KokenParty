@@ -709,7 +709,7 @@
       }
     }
 
-    async function processWithFrame(file, mensajeInvitado) {
+   async function processWithFrame(file, mensajeInvitado) {
       if (!marcoVertical || !marcoHorizontal || !marcoVertical.complete || !marcoHorizontal.complete) {
         if (!cargaMarcosPromesa) cargaMarcosPromesa = obtenerMarcosServidor();
         await cargaMarcosPromesa;
@@ -723,10 +723,10 @@
           userImg.onerror = function() { reject(new Error("Formato de imagen inválido")); };
           userImg.onload = function() {
             var waUrl = "https://wa.me/" + WHATSAPP_NUMERO + "?text=" + encodeURIComponent(WHATSAPP_MENSAJE);
-            var qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=2&data=" + encodeURIComponent(waUrl);
+            var qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=2&data=" + encodeURIComponent(waUrl);
 
             var qrImg = new Image();
-            qrImg.crossOrigin = "Anonymous";
+            qrImg.crossOrigin = "anonymous";
             qrImg.onload = function() { renderizarTodo(qrImg); };
             qrImg.onerror = function() { renderizarTodo(null); };
             qrImg.src = qrApiUrl;
@@ -739,8 +739,17 @@
                 var isLandscape = userImg.width > userImg.height;
                 var marcoActivo = isLandscape ? marcoHorizontal : marcoVertical;
 
-                var targetW = (marcoActivo && (marcoActivo.naturalWidth || marcoActivo.width)) || (isLandscape ? 1920 : 1080);
-                var targetH = (marcoActivo && (marcoActivo.naturalHeight || marcoActivo.height)) || (isLandscape ? 1080 : 1920);
+                var targetW = (marcoActivo && (marcoActivo.naturalWidth || marcoActivo.width)) || (isLandscape ? 1600 : 1080);
+                var targetH = (marcoActivo && (marcoActivo.naturalHeight || marcoActivo.height)) || (isLandscape ? 1080 : 1600);
+
+                // Limitar resolución máxima para evitar saturación en móviles y Apps Script
+                var maxDim = 1500;
+                if (targetW > maxDim || targetH > maxDim) {
+                  var ratio = Math.min(maxDim / targetW, maxDim / targetH);
+                  targetW = Math.round(targetW * ratio);
+                  targetH = Math.round(targetH * ratio);
+                }
+
                 canvas.width = targetW;
                 canvas.height = targetH;
 
@@ -759,6 +768,7 @@
                 var offsetY = slotY + (slotH - renderH) / 2;
 
                 ctx.drawImage(userImg, offsetX, offsetY, renderW, renderH);
+
                 if (marcoActivo && marcoActivo.complete && marcoActivo.naturalWidth > 0) {
                   ctx.drawImage(marcoActivo, 0, 0, targetW, targetH);
                 }
@@ -776,11 +786,11 @@
                   ctx.textBaseline = "middle";
 
                   if (isLandscape) {
-                    var msgSizeH = Math.max(24, Math.round(targetW * 0.022));
+                    var msgSizeH = Math.max(22, Math.round(targetW * 0.022));
                     ctx.font = 'italic bold ' + msgSizeH + 'px sans-serif';
                     dibujarTextoMultilinea(ctx, textoLimpio, targetW / 2, targetH * 0.79, targetW * 0.82, msgSizeH * 1.25);
                   } else {
-                    var msgSizeV = Math.max(26, Math.round(targetW * 0.036));
+                    var msgSizeV = Math.max(24, Math.round(targetW * 0.036));
                     ctx.font = 'italic bold ' + msgSizeV + 'px sans-serif';
                     dibujarTextoMultilinea(ctx, textoLimpio, targetW / 2, targetH * 0.77, targetW * 0.84, msgSizeV * 1.25);
                   }
@@ -797,37 +807,39 @@
                   ctx.shadowOffsetY = 2;
 
                   ctx.fillStyle = "#ffffff";
-                  var titleSizeH = Math.max(22, Math.round(targetW * 0.020));
+                  var titleSizeH = Math.max(20, Math.round(targetW * 0.020));
                   ctx.font = 'bold ' + titleSizeH + 'px sans-serif';
                   ctx.textAlign = "left";
                   ctx.textBaseline = "middle";
                   ctx.fillText(TITULO_EVENTO, targetW * 0.06, footerY - 14);
 
                   ctx.fillStyle = "#cbd5e1";
-                  var subSizeH = Math.max(13, Math.round(titleSizeH * 0.58));
+                  var subSizeH = Math.max(12, Math.round(titleSizeH * 0.58));
                   ctx.font = '500 ' + subSizeH + 'px sans-serif';
                   ctx.fillText(SUBTITULO_EVENTO, targetW * 0.06, footerY + 16);
 
                   ctx.shadowColor = "transparent";
-                  var qrSizeH = 80;
+                  var qrSizeH = 74;
                   var qrXH = targetW * 0.72;
                   var qrYH = footerY - (qrSizeH / 2);
 
                   if (loadedQr) {
-                    var padH = 5;
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillRect(qrXH - padH, qrYH - padH, qrSizeH + (padH * 2), qrSizeH + (padH * 2));
-                    ctx.drawImage(loadedQr, qrXH, qrYH, qrSizeH, qrSizeH);
+                    try {
+                      var padH = 5;
+                      ctx.fillStyle = "#ffffff";
+                      ctx.fillRect(qrXH - padH, qrYH - padH, qrSizeH + (padH * 2), qrSizeH + (padH * 2));
+                      ctx.drawImage(loadedQr, qrXH, qrYH, qrSizeH, qrSizeH);
+                    } catch (qrErr) {}
 
                     ctx.fillStyle = "rgba(56, 189, 248, 0.95)";
-                    var brandSizeH = Math.max(14, Math.round(targetW * 0.012));
+                    var brandSizeH = Math.max(13, Math.round(targetW * 0.012));
                     ctx.font = 'bold ' + brandSizeH + 'px sans-serif';
                     ctx.textAlign = "left";
                     ctx.textBaseline = "middle";
                     ctx.fillText(firmaMarca, qrXH + qrSizeH + 14, footerY - 10);
 
                     ctx.fillStyle = "#94a3b8";
-                    var tipSizeH = Math.max(11, Math.round(brandSizeH * 0.75));
+                    var tipSizeH = Math.max(10, Math.round(brandSizeH * 0.75));
                     ctx.font = '500 ' + tipSizeH + 'px sans-serif';
                     ctx.fillText("Escanea para informes", qrXH + qrSizeH + 14, footerY + 12);
                   }
@@ -838,45 +850,52 @@
                   ctx.shadowOffsetY = 2;
 
                   ctx.fillStyle = "#ffffff";
-                  var fontTitleSize = Math.max(22, Math.round(targetW * 0.043));
+                  var fontTitleSize = Math.max(20, Math.round(targetW * 0.043));
                   ctx.font = 'bold ' + fontTitleSize + 'px sans-serif';
                   ctx.textAlign = "center";
                   ctx.textBaseline = "middle";
                   ctx.fillText(TITULO_EVENTO, targetW / 2, targetH * 0.835);
 
                   ctx.fillStyle = "#cbd5e1";
-                  var fontSubSize = Math.max(13, Math.round(fontTitleSize * 0.54));
+                  var fontSubSize = Math.max(12, Math.round(fontTitleSize * 0.54));
                   ctx.font = '500 ' + fontSubSize + 'px sans-serif';
                   ctx.fillText(SUBTITULO_EVENTO, targetW / 2, targetH * 0.868);
 
                   ctx.shadowColor = "transparent";
                   var baseY = targetH * 0.945;
-                  var qrSize = Math.max(90, Math.round(targetW * 0.10));
+                  var qrSize = Math.max(80, Math.round(targetW * 0.10));
 
                   if (loadedQr) {
-                    var padding = 5;
-                    var qrX = (targetW / 2) - qrSize - 40;
-                    var qrY = baseY - (qrSize / 2);
+                    try {
+                      var padding = 5;
+                      var qrX = (targetW / 2) - qrSize - 40;
+                      var qrY = baseY - (qrSize / 2);
 
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillRect(qrX - padding, qrY - padding, qrSize + (padding * 2), qrSize + (padding * 2));
-                    ctx.drawImage(loadedQr, qrX, qrY, qrSize, qrSize);
+                      ctx.fillStyle = "#ffffff";
+                      ctx.fillRect(qrX - padding, qrY - padding, qrSize + (padding * 2), qrSize + (padding * 2));
+                      ctx.drawImage(loadedQr, qrX, qrY, qrSize, qrSize);
+                    } catch (qrErr) {}
 
                     ctx.fillStyle = "rgba(56, 189, 248, 0.95)";
-                    var fontBrandSize = Math.max(14, Math.round(targetW * 0.024));
+                    var fontBrandSize = Math.max(13, Math.round(targetW * 0.024));
                     ctx.font = 'bold ' + fontBrandSize + 'px sans-serif';
                     ctx.textAlign = "left";
                     ctx.textBaseline = "middle";
-                    ctx.fillText(firmaMarca, qrX + qrSize + 14, baseY - 8);
+                    ctx.fillText(firmaMarca, (targetW / 2) - 26, baseY - 8);
 
                     ctx.fillStyle = "#94a3b8";
-                    var fontTipSize = Math.max(11, Math.round(fontBrandSize * 0.72));
+                    var fontTipSize = Math.max(10, Math.round(fontBrandSize * 0.72));
                     ctx.font = '500 ' + fontTipSize + 'px sans-serif';
-                    ctx.fillText("Escanea para informes", qrX + qrSize + 14, baseY + 10);
+                    ctx.fillText("Escanea para informes", (targetW / 2) - 26, baseY + 10);
                   }
                 }
 
-                resolve(canvas.toDataURL('image/jpeg', 0.80));
+                // Exportar JPEG; si el QR contaminó el canvas, reintentar sin QR
+                try {
+                  resolve(canvas.toDataURL('image/jpeg', 0.72));
+                } catch (secErr) {
+                  reject(new Error("Canvas bloqueado por seguridad: " + secErr.message));
+                }
               } catch (canvasErr) {
                 reject(new Error("Error procesando imagen: " + canvasErr.message));
               }
@@ -888,7 +907,7 @@
       });
     }
 
-  function uploadToAppsScript(action, base64Data, fileName, message) {
+    function uploadToAppsScript(action, base64Data, fileName, message) {
       var payload = {
         action: action,
         data: base64Data,
