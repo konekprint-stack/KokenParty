@@ -210,9 +210,7 @@
     // 1. INTERRUPTOR COMERCIAL (true = Con Pantallas y Mensajes / false = Solo Fotos)
     // =============================================================
     var ENABLE_LIVE_SCREEN = true;
-    var timerCarrusel = null;
-    var mostrandoPrioridad = false;
-    var ultimoIdMostrado = null;
+
     // =============================================================
     // 2. DATOS DEL EVENTO (PERSONALIZAR AQUÍ)
     // =============================================================
@@ -241,6 +239,7 @@
     var primeraCargaPantalla = true;
     var timerCarrusel = null;
     var mostrandoPrioridad = false;
+    var ultimoIdMostrado = null;
 
     // Variables de Zoom y Deslizamiento (Swipe)
     var escalaZoom = 1;
@@ -330,9 +329,17 @@
       var btnGallery = document.getElementById('btnGallery');
       var cameraPicker = document.getElementById('cameraPicker');
       var galleryPicker = document.getElementById('galleryPicker');
+      var msgInput = document.getElementById('guestMessage');
+
+      if (msgInput) {
+        msgInput.addEventListener('input', function() {
+          mensajePendienteGlobal = msgInput.value.trim();
+        });
+      }
 
       if (btnCamera && cameraPicker) {
         btnCamera.addEventListener('click', function() {
+          if (msgInput) mensajePendienteGlobal = msgInput.value.trim();
           cameraPicker.value = "";
           cameraPicker.click();
         });
@@ -345,6 +352,7 @@
 
       if (btnGallery && galleryPicker) {
         btnGallery.addEventListener('click', function() {
+          if (msgInput) mensajePendienteGlobal = msgInput.value.trim();
           galleryPicker.value = "";
           galleryPicker.click();
         });
@@ -610,7 +618,6 @@
         if (listaFotosGlobal.length > 0) {
           if (indiceCarrusel >= listaFotosGlobal.length) indiceCarrusel = 0;
 
-          // Si el carrusel apunta a la misma foto que acaba de mostrarse y hay más fotos, avanza a la siguiente
           if (listaFotosGlobal.length > 1 && listaFotosGlobal[indiceCarrusel].id === ultimoIdMostrado) {
             indiceCarrusel = (indiceCarrusel + 1) % listaFotosGlobal.length;
           }
@@ -758,9 +765,10 @@
       var previewCount = document.getElementById('previewCount');
       var msgInput = document.getElementById('guestMessage');
       
-      // Captura el mensaje en el momento exacto y lo respalda en memoria
-      var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
-      mensajePendienteGlobal = mensajeUsuario;
+      var mensajeActual = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      if (mensajeActual !== "") {
+        mensajePendienteGlobal = mensajeActual;
+      }
 
       status.style.color = "#38bdf8";
       status.innerText = "🎨 Generando vista previa con marco...";
@@ -778,18 +786,49 @@
         status.innerText = "⚠️ No se pudo generar la vista previa: " + err.message;
       }
     }
+
+    function compressOriginalImage(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function() { reject(new Error("No se pudo leer archivo original")); };
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onerror = function() { resolve(e.target.result); };
+          img.onload = function() {
+            var maxDim = 1280;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+              var ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function startUpload(fileList) {
       if (!fileList || fileList.length === 0) return;
       var files = Array.from(fileList);
-      var mensajeActualInput = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
-      var mensajeUsuario = mensajeActualInput !== "" ? mensajeActualInput : mensajePendienteGlobal;
+
       var status = document.getElementById('status');
       var pWrapper = document.getElementById('progressWrapper');
       var pBar = document.getElementById('progressBar');
       var warningText = document.getElementById('uploadWarning');
       var btnsGroup = document.getElementById('uploadButtonsGroup');
       var msgInput = document.getElementById('guestMessage');
-      var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      
+      var mensajeInputAhora = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      var mensajeUsuario = mensajeInputAhora !== "" ? mensajeInputAhora : mensajePendienteGlobal;
 
       subiendoActualmente = true;
       btnsGroup.style.pointerEvents = "none";
@@ -806,14 +845,14 @@
         status.innerText = '⏳ Procesando foto ' + (i + 1) + ' de ' + files.length + '...';
 
         try {
-          var originalBase64 = await compressOriginalImage(file);
           var framedBase64 = await processWithFrame(file, mensajeUsuario);
+          var originalBase64 = await compressOriginalImage(file);
 
-          status.innerText = '☁️ Guardando respaldo ' + (i + 1) + ' de ' + files.length + '...';
-          await uploadWithRetry("uploadBackup", originalBase64, "RAW_" + file.name, "", status);
-
-          status.innerText = '☁️ Guardando postal ' + (i + 1) + ' de ' + files.length + '...';
+          status.innerText = '☁️ Subiendo postal a pantalla ' + (i + 1) + ' de ' + files.length + '...';
           await uploadWithRetry("upload", framedBase64, "KP_" + file.name, mensajeUsuario, status);
+
+          status.innerText = '☁️ Guardando copia original ' + (i + 1) + ' de ' + files.length + '...';
+          await uploadWithRetry("uploadBackup", originalBase64, "RAW_" + file.name, "", status);
 
           subidasConExito++;
         } catch (e) {
@@ -828,6 +867,7 @@
 
       subiendoActualmente = false;
       archivosPendientes = [];
+      mensajePendienteGlobal = "";
       btnsGroup.style.pointerEvents = "auto";
       btnsGroup.style.opacity = "1";
       if (msgInput) msgInput.value = "";
@@ -935,7 +975,7 @@
                 ? (marcoActivo.naturalHeight || marcoActivo.height)
                 : (isLandscape ? 1080 : 1600);
 
-              var maxDim = 1500;
+              var maxDim = 1280;
               if (targetW > maxDim || targetH > maxDim) {
                 var ratio = Math.min(maxDim / targetW, maxDim / targetH);
                 targetW = Math.round(targetW * ratio);
@@ -1077,7 +1117,7 @@
                 }
               }
 
-              resolve(canvas.toDataURL('image/jpeg', 0.72));
+              resolve(canvas.toDataURL('image/jpeg', 0.68));
             } catch (canvasErr) {
               reject(new Error("Error procesando imagen: " + canvasErr.message));
             }
@@ -1088,17 +1128,35 @@
       });
     }
 
-   
+    async function uploadWithRetry(action, base64Data, fileName, message, statusEl) {
+      var maxIntentos = 3;
+      var ultimoError = null;
+
+      for (var intento = 1; intento <= maxIntentos; intento++) {
+        try {
+          await uploadSingleAttempt(action, base64Data, fileName, message, 45000);
+          return true;
+        } catch (err) {
+          ultimoError = err;
+          if (intento < maxIntentos) {
+            var esperaMs = intento * 2500;
+            if (statusEl) {
+              statusEl.style.color = "#fbbf24";
+              statusEl.innerText = "📶 Señal débil, reintentando (" + intento + "/" + (maxIntentos - 1) + ")...";
+            }
+            await new Promise(function(r) { setTimeout(r, esperaMs); });
+            if (statusEl) statusEl.style.color = "#38bdf8";
+          }
+        }
+      }
+      throw ultimoError || new Error("Fallo tras varios intentos");
+    }
 
     function uploadSingleAttempt(action, base64Data, fileName, message, timeoutMs) {
       var payload = {
         action: action,
         data: base64Data,
-        name: fileName,status.innerText = '☁️ Subiendo postal a pantalla ' + (i + 1) + ' de ' + files.length + '...';
-          await uploadWithRetry("upload", framedBase64, "KP_" + file.name, mensajeUsuario, status);
-
-          status.innerText = '☁️ Guardando copia original ' + (i + 1) + ' de ' + files.length + '...';
-          await uploadWithRetry("uploadBackup", originalBase64, "RAW_" + file.name, "", status);
+        name: fileName,
         access: EVENT_TOKEN,
         message: message || ""
       };
