@@ -1088,35 +1088,17 @@
       });
     }
 
-    async function uploadWithRetry(action, base64Data, fileName, message, statusEl) {
-      var maxIntentos = 3;
-      var ultimoError = null;
-
-      for (var intento = 1; intento <= maxIntentos; intento++) {
-        try {
-          await uploadSingleAttempt(action, base64Data, fileName, message, 20000);
-          return true;
-        } catch (err) {
-          ultimoError = err;
-          if (intento < maxIntentos) {
-            var esperaMs = intento * 2000;
-            if (statusEl) {
-              statusEl.style.color = "#fbbf24";
-              statusEl.innerText = "📶 Señal débil, reintentando (" + intento + "/" + (maxIntentos - 1) + ")...";
-            }
-            await new Promise(function(r) { setTimeout(r, esperaMs); });
-            if (statusEl) statusEl.style.color = "#38bdf8";
-          }
-        }
-      }
-      throw ultimoError || new Error("Fallo tras varios intentos");
-    }
+   
 
     function uploadSingleAttempt(action, base64Data, fileName, message, timeoutMs) {
       var payload = {
         action: action,
         data: base64Data,
-        name: fileName,
+        name: fileName,status.innerText = '☁️ Subiendo postal a pantalla ' + (i + 1) + ' de ' + files.length + '...';
+          await uploadWithRetry("upload", framedBase64, "KP_" + file.name, mensajeUsuario, status);
+
+          status.innerText = '☁️ Guardando copia original ' + (i + 1) + ' de ' + files.length + '...';
+          await uploadWithRetry("uploadBackup", originalBase64, "RAW_" + file.name, "", status);
         access: EVENT_TOKEN,
         message: message || ""
       };
