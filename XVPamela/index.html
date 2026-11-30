@@ -537,6 +537,8 @@
       var uploadLabel = document.getElementById('btnUploadLabel');
       var msgInput = document.getElementById('guestMessage');
       var mensajeUsuario = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
+      var originalBase64 = await readFileAsDataURL(file);
+      var framedBase64 = await processWithFrame(file, mensajeUsuario);
 
       subiendoActualmente = true;
       uploadLabel.style.pointerEvents = "none";
@@ -606,7 +608,31 @@
       });
     }
 
-    async function processWithFrame(file) {
+    function dibujarTextoMultilinea(ctx, texto, x, yMax, maxWidth, lineHeight) {
+      var palabras = texto.split(' ');
+      var linea = '';
+      var lineas = [];
+
+      for (var n = 0; n < palabras.length; n++) {
+        var prueba = linea + palabras[n] + ' ';
+        var ancho = ctx.measureText(prueba).width;
+        if (ancho > maxWidth && n > 0) {
+          lineas.push(linea.trim());
+          linea = palabras[n] + ' ';
+        } else {
+          linea = prueba;
+        }
+      }
+      lineas.push(linea.trim());
+
+      // Dibuja de abajo hacia arriba para que nunca invada el título inferior
+      for (var i = lineas.length - 1; i >= 0; i--) {
+        var offsetLineas = (lineas.length - 1 - i) * lineHeight;
+        ctx.fillText(lineas[i], x, yMax - offsetLineas);
+      }
+    }
+
+    async function processWithFrame(file, mensajeInvitado) {
       if (!marcoVertical || !marcoHorizontal || !marcoVertical.complete || !marcoHorizontal.complete) {
         if (!cargaMarcosPromesa) cargaMarcosPromesa = obtenerMarcosServidor();
         await cargaMarcosPromesa;
@@ -658,6 +684,32 @@
                 ctx.drawImage(userImg, offsetX, offsetY, renderW, renderH);
                 if (marcoActivo && marcoActivo.complete && marcoActivo.naturalWidth > 0) {
                   ctx.drawImage(marcoActivo, 0, 0, targetW, targetH);
+                }
+
+                // =========================================================
+                // ESTAMPADO DE DEDICATORIA CENTRADA EN EL MARCO
+                // =========================================================
+                if (ENABLE_LIVE_SCREEN && mensajeInvitado && mensajeInvitado.trim() !== "") {
+                  var textoLimpio = "“" + mensajeInvitado.trim() + "”";
+                  ctx.save();
+                  ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+                  ctx.shadowBlur = 10;
+                  ctx.shadowOffsetX = 2;
+                  ctx.shadowOffsetY = 2;
+                  ctx.fillStyle = "#ffffff";
+                  ctx.textAlign = "center";
+                  ctx.textBaseline = "middle";
+
+                  if (isLandscape) {
+                    var msgSizeH = Math.max(24, Math.round(targetW * 0.022));
+                    ctx.font = 'italic bold ' + msgSizeH + 'px sans-serif';
+                    dibujarTextoMultilinea(ctx, textoLimpio, targetW / 2, targetH * 0.79, targetW * 0.82, msgSizeH * 1.25);
+                  } else {
+                    var msgSizeV = Math.max(26, Math.round(targetW * 0.036));
+                    ctx.font = 'italic bold ' + msgSizeV + 'px sans-serif';
+                    dibujarTextoMultilinea(ctx, textoLimpio, targetW / 2, targetH * 0.77, targetW * 0.84, msgSizeV * 1.25);
+                  }
+                  ctx.restore();
                 }
 
                 var firmaMarca = "KonekParty Live";
