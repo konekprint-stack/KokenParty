@@ -592,17 +592,122 @@
         .catch(function(err) { console.warn("Reintentando sincronización...", err); });
     }
 
+    // Agrega esta variable junto a tus variables de Modo Pantalla (arriba en el script)
+    var timerCarrusel = null;
+    var mostrandoPrioridad = false;
+
+    function iniciarModoPantalla() {
+      document.body.classList.add('screen-mode');
+      document.getElementById('guestView').style.display = 'none';
+      document.getElementById('screenContainer').style.display = 'flex';
+
+      var guestUrl = window.location.origin + window.location.pathname;
+      document.getElementById('screenQrImg').src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=1&data=" + encodeURIComponent(guestUrl);
+
+      sincronizarFotosPantalla();
+      // Consulta cada 3 segundos para detectar fotos nuevas casi al instante
+      setInterval(sincronizarFotosPantalla, 3000);
+      cicloProyeccion();
+
+      // (Mantén aquí debajo el código de tu botón btnFullscreenToggle sin cambios)
+      var btnFs = document.getElementById('btnFullscreenToggle');
+      var timerOcultarFs = null;
+
+      function alternarPantallaCompleta() {
+        var docEl = document.documentElement;
+        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!isFull) {
+          if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function() {});
+          else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      }
+
+      function actualizarEstadoBotonFs() {
+        if (!btnFs) return;
+        var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+        btnFs.innerText = isFull ? "✕ Salir Pantalla Completa" : "⛶ Pantalla Completa";
+        btnFs.classList.remove('oculto-auto');
+        clearTimeout(timerOcultarFs);
+        if (isFull) {
+          timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
+        }
+      }
+
+      if (btnFs) {
+        btnFs.addEventListener('click', alternarPantallaCompleta);
+        document.addEventListener('fullscreenchange', actualizarEstadoBotonFs);
+        document.addEventListener('webkitfullscreenchange', actualizarEstadoBotonFs);
+        document.addEventListener('mousemove', function() {
+          var isFull = document.fullscreenElement || document.webkitFullscreenElement;
+          if (isFull) {
+            btnFs.classList.remove('oculto-auto');
+            clearTimeout(timerOcultarFs);
+            timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
+          }
+        });
+      }
+    }
+
+    function sincronizarFotosPantalla() {
+      fetchJSONP("action=getGallery&access=" + EVENT_TOKEN)
+        .then(function(res) {
+          if (!res || !res.success) return;
+          var fotos = res.list || [];
+
+          if (primeraCargaPantalla) {
+            fotos.forEach(function(f) { conocidosIds[f.id] = true; });
+            listaFotosGlobal = fotos;
+            primeraCargaPantalla = false;
+            // Arranca la primera foto de inmediato sin esperar el siguiente ciclo
+            clearTimeout(timerCarrusel);
+            cicloProyeccion();
+          } else {
+            var nuevasDetectadas = [];
+            fotos.forEach(function(f) {
+              if (!conocidosIds[f.id]) {
+                conocidosIds[f.id] = true;
+                nuevasDetectadas.push(f);
+              }
+            });
+            listaFotosGlobal = fotos;
+
+            if (nuevasDetectadas.length > 0) {
+              // Ordena de más antigua a más reciente dentro del lote nuevo para respetar orden de llegada
+              nuevasDetectadas.reverse().forEach(function(f) {
+                colaPrioridad.push(f);
+              });
+
+              // Si NO se está mostrando otra foto recién subida, interrumpe la actual de inmediato
+              if (!mostrandoPrioridad) {
+                clearTimeout(timerCarrusel);
+                cicloProyeccion();
+              }
+            }
+          }
+        })
+        .catch(function(err) { console.warn("Reintentando sincronización...", err); });
+    }
+
     function cicloProyeccion() {
+      clearTimeout(timerCarrusel);
       var fotoAMostrar = null;
       var esNueva = false;
 
       if (colaPrioridad.length > 0) {
         fotoAMostrar = colaPrioridad.shift();
         esNueva = true;
-      } else if (listaFotosGlobal.length > 0) {
-        if (indiceCarrusel >= listaFotosGlobal.length) indiceCarrusel = 0;
-        fotoAMostrar = listaFotosGlobal[indiceCarrusel];
-        indiceCarrusel++;
+        mostrandoPrioridad = true;
+        indiceCarrusel = 0; // Reinicia el carrusel normal desde las más recientes
+      } else {
+        mostrandoPrioridad = false;
+        if (listaFotosGlobal.length > 0) {
+          if (indiceCarrusel >= listaFotosGlobal.length) indiceCarrusel = 0;
+          fotoAMostrar = listaFotosGlobal[indiceCarrusel];
+          indiceCarrusel++;
+        }
       }
 
       if (fotoAMostrar) {
@@ -610,42 +715,11 @@
       }
 
       var tiempoSiguiente = esNueva ? 10000 : 6000;
-      setTimeout(cicloProyeccion, tiempoSiguiente);
+      timerCarrusel = setTimeout(cicloProyeccion, tiempoSiguiente);
     }
-
-    function mostrarEnPantalla(foto, esNueva) {
-      var welcome = document.getElementById('screenWelcome');
-      var mainImg = document.getElementById('screenMainImg');
-      var backdrop = document.getElementById('screenBackdrop');
-      var badge = document.getElementById('newPhotoBadge');
-      var msgCard = document.getElementById('screenMessageCard');
-      var msgText = document.getElementById('screenMessageText');
-
-      var imgUrl = "https://lh3.googleusercontent.com/d/" + foto.id + "=w1400";
-
-      welcome.style.display = 'none';
-      mainImg.style.opacity = '0';
-      mainImg.classList.remove('zoom-effect');
-
-      setTimeout(function() {
-        mainImg.src = imgUrl;
-        backdrop.style.backgroundImage = "url('" + imgUrl + "')";
-        mainImg.style.display = 'block';
-        mainImg.style.opacity = '1';
-        void mainImg.offsetWidth;
-        mainImg.classList.add('zoom-effect');
-
-        badge.style.display = esNueva ? 'block' : 'none';
-
-        if (foto.message && foto.message.trim() !== "") {
-          msgText.innerText = "“" + foto.message + "”";
-          msgCard.style.display = 'block';
-        } else {
-          msgCard.style.display = 'none';
-        }
-      }, 350);
+      var tiempoSiguiente = esNueva ? 10000 : 6000;
+      timerCarrusel = setTimeout(cicloProyeccion, tiempoSiguiente);
     }
-
     // -------------------------------------------------------------
     // CONSULTA JSONP CON AISLAMIENTO DE ORIGEN
     // -------------------------------------------------------------
