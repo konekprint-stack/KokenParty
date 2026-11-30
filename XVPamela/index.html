@@ -210,7 +210,9 @@
     // 1. INTERRUPTOR COMERCIAL (true = Con Pantallas y Mensajes / false = Solo Fotos)
     // =============================================================
     var ENABLE_LIVE_SCREEN = true;
-
+    var timerCarrusel = null;
+    var mostrandoPrioridad = false;
+    var ultimoIdMostrado = null;
     // =============================================================
     // 2. DATOS DEL EVENTO (PERSONALIZAR AQUÍ)
     // =============================================================
@@ -606,12 +608,19 @@
         mostrandoPrioridad = false;
         if (listaFotosGlobal.length > 0) {
           if (indiceCarrusel >= listaFotosGlobal.length) indiceCarrusel = 0;
+
+          // Si el carrusel apunta a la misma foto que acaba de mostrarse y hay más fotos, avanza a la siguiente
+          if (listaFotosGlobal.length > 1 && listaFotosGlobal[indiceCarrusel].id === ultimoIdMostrado) {
+            indiceCarrusel = (indiceCarrusel + 1) % listaFotosGlobal.length;
+          }
+
           fotoAMostrar = listaFotosGlobal[indiceCarrusel];
           indiceCarrusel++;
         }
       }
 
       if (fotoAMostrar) {
+        ultimoIdMostrado = fotoAMostrar.id;
         mostrarEnPantalla(fotoAMostrar, esNueva);
       }
 
