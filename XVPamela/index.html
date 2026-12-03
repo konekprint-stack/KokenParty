@@ -684,46 +684,42 @@
     // CONSULTA JSONP COMPATIBLE CON MÓVILES Y CON TIMEOUT DE 12S
     // -------------------------------------------------------------
     function fetchJSONP(params) {
-      return new Promise(function(resolve, reject) {
-        var callbackName = 'cb_' + Math.round(1000000 * Math.random());
-        var script = document.createElement('script');
-        var terminado = false;
+      var cleanUrl = SCRIPT_URL.trim().replace(/\/+$/, '');
+      var sep = cleanUrl.indexOf('?') >= 0 ? '&' : '?';
+      var cleanParams = params.indexOf('&') === 0 ? params.substring(1) : params;
+      var fullUrl = cleanUrl + sep + cleanParams + '&_nocache=' + Date.now();
 
-        var timer = setTimeout(function() {
-          if (terminado) return;
-          terminado = true;
-          delete window[callbackName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("Tiempo agotado (12s). Revisa tu conexión o desactiva el bloqueo de rastreadores."));
-        }, 12000);
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
 
-        window[callbackName] = function(data) {
-          if (terminado) return;
-          terminado = true;
-          clearTimeout(timer);
-          delete window[callbackName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          resolve(data);
-        };
-
-        script.onerror = function() {
-          if (terminado) return;
-          terminado = true;
-          clearTimeout(timer);
-          delete window[callbackName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("El navegador móvil bloqueó la conexión con Google Apps Script."));
-        };
-
-        var cleanUrl = SCRIPT_URL.trim().replace(/\/+$/, '');
-        var sep = cleanUrl.indexOf('?') >= 0 ? '&' : '?';
-        var cleanParams = params.indexOf('&') === 0 ? params.substring(1) : params;
-
-        script.src = cleanUrl + sep + cleanParams + '&callback=' + callbackName + '&_nocache=' + Date.now();
-        document.head.appendChild(script);
+      return fetch(fullUrl, {
+        method: "GET",
+        redirect: "follow",
+        credentials: "omit",
+        signal: controller ? controller.signal : undefined
+      })
+      .then(function(response) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (!response.ok) {
+          throw new Error("El servidor respondió con código " + response.status);
+        }
+        return response.text();
+      })
+      .then(function(text) {
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          throw new Error("Acceso restringido en Apps Script (devolvió página de login en lugar de JSON).");
+        }
+      })
+      .catch(function(err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (err.name === "AbortError") {
+          throw new Error("Tiempo agotado (15s) al conectar con Google.");
+        }
+        throw err;
       });
     }
-
     function obtenerMarcosServidor() {
       return new Promise(function(resolve) {
         fetchJSONP("action=getFrames&access=" + EVENT_TOKEN)
