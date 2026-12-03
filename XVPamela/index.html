@@ -75,33 +75,15 @@
     @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     #btnFullscreenToggle {
-      position: absolute;
-      top: 24px;
-      right: 28px;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #e2e8f0;
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: opacity 0.4s ease, background 0.2s ease, transform 0.15s ease;
+      position: absolute; top: 24px; right: 28px; z-index: 10;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.45); color: #e2e8f0;
+      padding: 9px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: opacity 0.4s ease, background 0.2s ease;
     }
-    #btnFullscreenToggle:hover {
-      background: rgba(2, 132, 199, 0.85);
-      color: #ffffff;
-      border-color: #38bdf8;
-    }
-    #btnFullscreenToggle.oculto-auto {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #btnFullscreenToggle:hover { background: rgba(2, 132, 199, 0.85); color: #ffffff; border-color: #38bdf8; }
+    #btnFullscreenToggle.oculto-auto { opacity: 0; pointer-events: none; }
 
     #screenMessageCard { display: none; position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 4; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.4); padding: 18px 34px; border-radius: 20px; max-width: 72vw; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
     #screenMessageText { font-size: 1.7rem; font-weight: 700; color: #ffffff; line-height: 1.3; }
@@ -136,7 +118,6 @@
         <button type="button" id="btnGallery" class="btn-gallery-pick">🖼️ Elegir de mi Galería</button>
       </div>
 
-      <!-- Vista previa antes de enviar -->
       <div id="previewContainer">
         <p id="previewCount">Vista previa de tu postal</p>
         <img id="previewImg" src="" alt="Vista previa">
@@ -195,7 +176,7 @@
     </div>
   </div>
 
-  <!-- MODAL CARRUSEL + ZOOM PARA INVITADOS -->
+  <!-- MODAL CARRUSEL + ZOOM -->
   <div id="imageModal">
     <span id="modalCounter">1 / 1</span>
     <button class="modal-close" id="modalCloseBtn">✕</button>
@@ -207,19 +188,22 @@
   
   <script>
     // =============================================================
-    // 1. INTERRUPTOR COMERCIAL (true = Con Pantallas y Mensajes / false = Solo Fotos)
+    // 1. CONFIGURACIÓN DEL EVENTO
     // =============================================================
     var ENABLE_LIVE_SCREEN = true;
-
-    // =============================================================
-    // 2. DATOS DEL EVENTO (PERSONALIZAR AQUÍ)
-    // =============================================================
-    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzM6HZWgdNjFYJY58Hu5yfirWtTDEbvy-FAZYSPS6vWcFLV5yzZ0nv6EIt-jXrQELOy/exec";
+    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2sB_klAVClcIiJJcCd8SagvraNy7A0HV_yHOjWiNTkmq_agV9KzXIbSHUPH3l-2vxZQ/exec";
     var EVENT_TOKEN = "XVPamela";
     var TITULO_EVENTO = "Mis XV Años • Pamela";
     var SUBTITULO_EVENTO = "2026";
     var WHATSAPP_NUMERO = "525585547950"; 
     var WHATSAPP_MENSAJE = "Hola KonekParty";
+
+    // Limpia automáticamente cualquier /u/0/, /u/1/, /u/2/ si se pegó con sesión múltiple
+    function getCleanScriptUrl() {
+      return SCRIPT_URL.trim()
+        .replace(/\/macros\/u\/\d+\/s\//, "/macros/s/")
+        .replace(/\/+$/, "");
+    }
 
     var marcoVertical = null;
     var marcoHorizontal = null;
@@ -230,7 +214,6 @@
     var mensajePendienteGlobal = "";
     var indiceModalActual = 0;
 
-    // Control de Modo Pantalla
     var urlParams = new URLSearchParams(window.location.search);
     var isScreenMode = ENABLE_LIVE_SCREEN && (urlParams.get('mode') === 'screen');
     var conocidosIds = {};
@@ -241,28 +224,15 @@
     var mostrandoPrioridad = false;
     var ultimoIdMostrado = null;
 
-    // Variables de Zoom y Deslizamiento (Swipe)
-    var escalaZoom = 1;
-    var posX = 0;
-    var posY = 0;
-    var inicioX = 0;
-    var inicioY = 0;
-    var swipeStartX = 0;
-    var distInicialDedos = 0;
-    var arrastrando = false;
-    var ultimoToque = 0;
+    var escalaZoom = 1, posX = 0, posY = 0, inicioX = 0, inicioY = 0, swipeStartX = 0, distInicialDedos = 0, arrastrando = false, ultimoToque = 0;
 
     function aplicarTransformacion() {
       var img = document.getElementById('modalImg');
-      if (img) {
-        img.style.transform = "translate(" + posX + "px, " + posY + "px) scale(" + escalaZoom + ")";
-      }
+      if (img) img.style.transform = "translate(" + posX + "px, " + posY + "px) scale(" + escalaZoom + ")";
     }
 
     function resetearZoom() {
-      escalaZoom = 1;
-      posX = 0;
-      posY = 0;
+      escalaZoom = 1; posX = 0; posY = 0;
       aplicarTransformacion();
     }
 
@@ -273,7 +243,6 @@
 
       indiceModalActual = idx;
       var item = listaFotosGlobal[idx];
-
       var modal = document.getElementById('imageModal');
       var img = document.getElementById('modalImg');
       var msgEl = document.getElementById('modalMsg');
@@ -282,9 +251,7 @@
       if (modal && img && item) {
         resetearZoom();
         img.src = "https://lh3.googleusercontent.com/d/" + item.id + "=w1400";
-        if (counterEl) {
-          counterEl.innerText = (idx + 1) + " / " + listaFotosGlobal.length;
-        }
+        if (counterEl) counterEl.innerText = (idx + 1) + " / " + listaFotosGlobal.length;
         if (ENABLE_LIVE_SCREEN && item.message && item.message.trim() !== "") {
           msgEl.innerText = "💬 " + item.message;
           msgEl.style.display = "block";
@@ -303,10 +270,7 @@
       var modal = document.getElementById('imageModal');
       var img = document.getElementById('modalImg');
       if (modal) modal.style.display = 'none';
-      if (img) {
-        img.src = "";
-        resetearZoom();
-      }
+      if (img) { img.src = ""; resetearZoom(); }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -344,9 +308,7 @@
           cameraPicker.click();
         });
         cameraPicker.addEventListener('change', function(e) {
-          if (e.target.files && e.target.files.length > 0) {
-            prepararVistaPrevia(e.target.files);
-          }
+          if (e.target.files && e.target.files.length > 0) prepararVistaPrevia(e.target.files);
         });
       }
 
@@ -357,9 +319,7 @@
           galleryPicker.click();
         });
         galleryPicker.addEventListener('change', function(e) {
-          if (e.target.files && e.target.files.length > 0) {
-            prepararVistaPrevia(e.target.files);
-          }
+          if (e.target.files && e.target.files.length > 0) prepararVistaPrevia(e.target.files);
         });
       }
 
@@ -421,19 +381,12 @@
             swipeStartX = e.touches[0].clientX;
             var ahora = Date.now();
             if (ahora - ultimoToque < 300) {
-              if (escalaZoom > 1) {
-                resetearZoom();
-              } else {
-                escalaZoom = 2.5;
-                posX = 0;
-                posY = 0;
-                aplicarTransformacion();
-              }
+              if (escalaZoom > 1) resetearZoom();
+              else { escalaZoom = 2.5; posX = 0; posY = 0; aplicarTransformacion(); }
               ultimoToque = 0;
               return;
             }
             ultimoToque = ahora;
-
             if (escalaZoom > 1) {
               arrastrando = true;
               inicioX = e.touches[0].clientX - posX;
@@ -450,8 +403,7 @@
               e.touches[0].clientY - e.touches[1].clientY
             );
             if (distInicialDedos > 0) {
-              var factor = distActual / distInicialDedos;
-              escalaZoom = Math.min(Math.max(1, escalaZoom * factor), 4);
+              escalaZoom = Math.min(Math.max(1, escalaZoom * (distActual / distInicialDedos)), 4);
               distInicialDedos = distActual;
               aplicarTransformacion();
             }
@@ -478,14 +430,8 @@
         });
 
         modalImg.addEventListener('dblclick', function() {
-          if (escalaZoom > 1) {
-            resetearZoom();
-          } else {
-            escalaZoom = 2.5;
-            posX = 0;
-            posY = 0;
-            aplicarTransformacion();
-          }
+          if (escalaZoom > 1) resetearZoom();
+          else { escalaZoom = 2.5; posX = 0; posY = 0; aplicarTransformacion(); }
         });
       }
 
@@ -494,14 +440,11 @@
     });
 
     window.addEventListener('beforeunload', function (e) {
-      if (subiendoActualmente) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
+      if (subiendoActualmente) { e.preventDefault(); e.returnValue = ''; }
     });
 
     // -------------------------------------------------------------
-    // LÓGICA DE PROYECCIÓN EN TIEMPO REAL (?mode=screen)
+    // MODO PANTALLA SALÓN (?mode=screen)
     // -------------------------------------------------------------
     function iniciarModoPantalla() {
       document.body.classList.add('screen-mode');
@@ -522,17 +465,11 @@
         var docEl = document.documentElement;
         var isFull = document.fullscreenElement || document.webkitFullscreenElement;
         if (!isFull) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(function() {});
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
-          }
+          if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function() {});
+          else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
         } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(function() {});
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
+          if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
       }
 
@@ -543,9 +480,7 @@
         btnFs.classList.remove('oculto-auto');
         clearTimeout(timerOcultarFs);
         if (isFull) {
-          timerOcultarFs = setTimeout(function() {
-            btnFs.classList.add('oculto-auto');
-          }, 2500);
+          timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
         }
       }
 
@@ -558,9 +493,7 @@
           if (isFull) {
             btnFs.classList.remove('oculto-auto');
             clearTimeout(timerOcultarFs);
-            timerOcultarFs = setTimeout(function() {
-              btnFs.classList.add('oculto-auto');
-            }, 2500);
+            timerOcultarFs = setTimeout(function() { btnFs.classList.add('oculto-auto'); }, 2500);
           }
         });
       }
@@ -589,10 +522,7 @@
             listaFotosGlobal = fotos;
 
             if (nuevasDetectadas.length > 0) {
-              nuevasDetectadas.reverse().forEach(function(f) {
-                colaPrioridad.push(f);
-              });
-
+              nuevasDetectadas.reverse().forEach(function(f) { colaPrioridad.push(f); });
               if (!mostrandoPrioridad) {
                 clearTimeout(timerCarrusel);
                 cicloProyeccion();
@@ -600,7 +530,7 @@
             }
           }
         })
-        .catch(function(err) { console.warn("Reintentando sincronización...", err); });
+        .catch(function() {});
     }
 
     function cicloProyeccion() {
@@ -617,11 +547,9 @@
         mostrandoPrioridad = false;
         if (listaFotosGlobal.length > 0) {
           if (indiceCarrusel >= listaFotosGlobal.length) indiceCarrusel = 0;
-
           if (listaFotosGlobal.length > 1 && listaFotosGlobal[indiceCarrusel].id === ultimoIdMostrado) {
             indiceCarrusel = (indiceCarrusel + 1) % listaFotosGlobal.length;
           }
-
           fotoAMostrar = listaFotosGlobal[indiceCarrusel];
           indiceCarrusel++;
         }
@@ -632,8 +560,7 @@
         mostrarEnPantalla(fotoAMostrar, esNueva);
       }
 
-      var tiempoSiguiente = esNueva ? 10000 : 6000;
-      timerCarrusel = setTimeout(cicloProyeccion, tiempoSiguiente);
+      timerCarrusel = setTimeout(cicloProyeccion, esNueva ? 10000 : 6000);
     }
 
     function mostrarEnPantalla(foto, esNueva) {
@@ -672,16 +599,14 @@
       };
 
       imgLoader.onerror = function() {
-        if (esNueva) {
-          conocidosIds[foto.id] = false;
-        }
+        if (esNueva) conocidosIds[foto.id] = false;
       };
 
       imgLoader.src = imgUrl;
     }
 
     // -------------------------------------------------------------
-    // CONSULTA JSONP COMPATIBLE CON MÓVILES Y CON TIMEOUT DE 12S
+    // CONEXIÓN JSONP LIMPIA
     // -------------------------------------------------------------
     function fetchJSONP(params) {
       return new Promise(function(resolve, reject) {
@@ -694,7 +619,7 @@
           terminado = true;
           delete window[callbackName];
           if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("Tiempo agotado (12s). Revisa tu conexión o desactiva el bloqueo de rastreadores."));
+          reject(new Error("Tiempo agotado (12s) al conectar con Google."));
         }, 12000);
 
         window[callbackName] = function(data) {
@@ -712,10 +637,10 @@
           clearTimeout(timer);
           delete window[callbackName];
           if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("El navegador móvil bloqueó la conexión con Google Apps Script."));
+          reject(new Error("Verifica que la implementación de Apps Script esté en 'Cualquier usuario'."));
         };
 
-        var cleanUrl = SCRIPT_URL.trim().replace(/\/+$/, '');
+        var cleanUrl = getCleanScriptUrl();
         var sep = cleanUrl.indexOf('?') >= 0 ? '&' : '?';
         var cleanParams = params.indexOf('&') === 0 ? params.substring(1) : params;
 
@@ -737,8 +662,8 @@
             marcoHorizontal.onload = alCargar;
             marcoVertical.onerror = function() { resolve(true); };
             marcoHorizontal.onerror = function() { resolve(true); };
-            marcoVertical.src = res.verticalUrl || res.marcoVertical;
-            marcoHorizontal.src = res.horizontalUrl || res.marcoHorizontal;
+            marcoVertical.src = res.verticalUrl || "";
+            marcoHorizontal.src = res.horizontalUrl || "";
             if (marcoVertical.complete && marcoHorizontal.complete) resolve(true);
           })
           .catch(function() { resolve(true); });
@@ -771,12 +696,12 @@
           }).join('');
         })
         .catch(function(err) {
-          container.innerHTML = '<p style="grid-column: 1/-1; color: #f87171; font-size: 0.85rem; padding: 20px 0;">❌ Error al conectar: ' + err.message + '</p>';
+          container.innerHTML = '<p style="grid-column: 1/-1; color: #f87171; font-size: 0.85rem; padding: 20px 0;">❌ ' + err.message + '</p>';
         });
     }
 
     // -------------------------------------------------------------
-    // VISTA PREVIA, COMPRESIÓN Y SUBIDA CON REINTENTO AUTOMÁTICO
+    // VISTA PREVIA, COMPRESIÓN Y SUBIDA
     // -------------------------------------------------------------
     async function prepararVistaPrevia(fileList) {
       archivosPendientes = Array.from(fileList);
@@ -789,9 +714,7 @@
       var msgInput = document.getElementById('guestMessage');
       
       var mensajeActual = (ENABLE_LIVE_SCREEN && msgInput) ? msgInput.value.trim() : "";
-      if (mensajeActual !== "") {
-        mensajePendienteGlobal = mensajeActual;
-      }
+      if (mensajeActual !== "") mensajePendienteGlobal = mensajeActual;
 
       status.style.color = "#38bdf8";
       status.innerText = "🎨 Generando vista previa con marco...";
@@ -884,8 +807,7 @@
           await new Promise(function(r) { setTimeout(r, 2000); });
         }
 
-        var porcentaje = Math.round(((i + 1) / files.length) * 100);
-        pBar.style.width = porcentaje + "%";
+        pBar.style.width = Math.round(((i + 1) / files.length) * 100) + "%";
       }
 
       subiendoActualmente = false;
@@ -920,8 +842,7 @@
 
       for (var n = 0; n < palabras.length; n++) {
         var prueba = linea + palabras[n] + ' ';
-        var ancho = ctx.measureText(prueba).width;
-        if (ancho > maxWidth && n > 0) {
+        if (ctx.measureText(prueba).width > maxWidth && n > 0) {
           lineas.push(linea.trim());
           linea = palabras[n] + ' ';
         } else {
@@ -931,8 +852,7 @@
       lineas.push(linea.trim());
 
       for (var i = lineas.length - 1; i >= 0; i--) {
-        var offsetLineas = (lineas.length - 1 - i) * lineHeight;
-        ctx.fillText(lineas[i], x, yMax - offsetLineas);
+        ctx.fillText(lineas[i], x, yMax - ((lineas.length - 1 - i) * lineHeight));
       }
     }
 
@@ -952,14 +872,8 @@
         var objectUrl = URL.createObjectURL(blob);
         return new Promise(function(resolve) {
           var img = new Image();
-          img.onload = function() {
-            URL.revokeObjectURL(objectUrl);
-            resolve(img);
-          };
-          img.onerror = function() {
-            URL.revokeObjectURL(objectUrl);
-            resolve(null);
-          };
+          img.onload = function() { URL.revokeObjectURL(objectUrl); resolve(img); };
+          img.onerror = function() { URL.revokeObjectURL(objectUrl); resolve(null); };
           img.src = objectUrl;
         });
       } catch (e) {
@@ -992,11 +906,9 @@
               var marcoActivo = isLandscape ? marcoHorizontal : marcoVertical;
 
               var targetW = (marcoActivo && (marcoActivo.naturalWidth || marcoActivo.width) > 10)
-                ? (marcoActivo.naturalWidth || marcoActivo.width)
-                : (isLandscape ? 1600 : 1080);
+                ? (marcoActivo.naturalWidth || marcoActivo.width) : (isLandscape ? 1600 : 1080);
               var targetH = (marcoActivo && (marcoActivo.naturalHeight || marcoActivo.height) > 10)
-                ? (marcoActivo.naturalHeight || marcoActivo.height)
-                : (isLandscape ? 1080 : 1600);
+                ? (marcoActivo.naturalHeight || marcoActivo.height) : (isLandscape ? 1080 : 1600);
 
               var maxDim = 1280;
               if (targetW > maxDim || targetH > maxDim) {
@@ -1011,7 +923,6 @@
               ctx.fillStyle = "#030d42";
               ctx.fillRect(0, 0, targetW, targetH);
 
-              var slotX = 0;
               var slotY = targetH * (isLandscape ? 0.12 : 0.16);
               var slotW = targetW;
               var slotH = targetH * (isLandscape ? 0.74 : 0.70);
@@ -1019,10 +930,7 @@
               var scale = Math.max(slotW / userImg.width, slotH / userImg.height);
               var renderW = userImg.width * scale;
               var renderH = userImg.height * scale;
-              var offsetX = slotX + (slotW - renderW) / 2;
-              var offsetY = slotY + (slotH - renderH) / 2;
-
-              ctx.drawImage(userImg, offsetX, offsetY, renderW, renderH);
+              ctx.drawImage(userImg, (slotW - renderW) / 2, slotY + (slotH - renderH) / 2, renderW, renderH);
 
               if (marcoActivo && marcoActivo.complete && marcoActivo.naturalWidth > 10) {
                 ctx.drawImage(marcoActivo, 0, 0, targetW, targetH);
@@ -1032,9 +940,7 @@
                 var textoLimpio = "“" + mensajeInvitado.trim() + "”";
                 ctx.save();
                 ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
-                ctx.shadowBlur = 10;
-                ctx.shadowOffsetX = 2;
-                ctx.shadowOffsetY = 2;
+                ctx.shadowBlur = 10; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2;
                 ctx.fillStyle = "#ffffff";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
@@ -1056,9 +962,7 @@
               if (isLandscape) {
                 var footerY = targetH * 0.915;
                 ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
-                ctx.shadowBlur = 6;
-                ctx.shadowOffsetX = 1;
-                ctx.shadowOffsetY = 2;
+                ctx.shadowBlur = 6; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 2;
 
                 ctx.fillStyle = "#ffffff";
                 var titleSizeH = Math.max(20, Math.round(targetW * 0.020));
@@ -1078,16 +982,13 @@
                 var qrYH = footerY - (qrSizeH / 2);
 
                 if (loadedQr) {
-                  var padH = 5;
                   ctx.fillStyle = "#ffffff";
-                  ctx.fillRect(qrXH - padH, qrYH - padH, qrSizeH + (padH * 2), qrSizeH + (padH * 2));
+                  ctx.fillRect(qrXH - 5, qrYH - 5, qrSizeH + 10, qrSizeH + 10);
                   ctx.drawImage(loadedQr, qrXH, qrYH, qrSizeH, qrSizeH);
 
                   ctx.fillStyle = "rgba(56, 189, 248, 0.95)";
                   var brandSizeH = Math.max(13, Math.round(targetW * 0.012));
                   ctx.font = 'bold ' + brandSizeH + 'px sans-serif';
-                  ctx.textAlign = "left";
-                  ctx.textBaseline = "middle";
                   ctx.fillText(firmaMarca, qrXH + qrSizeH + 14, footerY - 10);
 
                   ctx.fillStyle = "#94a3b8";
@@ -1097,9 +998,7 @@
                 }
               } else {
                 ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
-                ctx.shadowBlur = 6;
-                ctx.shadowOffsetX = 1;
-                ctx.shadowOffsetY = 2;
+                ctx.shadowBlur = 6; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 2;
 
                 ctx.fillStyle = "#ffffff";
                 var fontTitleSize = Math.max(20, Math.round(targetW * 0.043));
@@ -1118,19 +1017,17 @@
                 var qrSize = Math.max(80, Math.round(targetW * 0.10));
 
                 if (loadedQr) {
-                  var padding = 5;
                   var qrX = (targetW / 2) - qrSize - 40;
                   var qrY = baseY - (qrSize / 2);
 
                   ctx.fillStyle = "#ffffff";
-                  ctx.fillRect(qrX - padding, qrY - padding, qrSize + (padding * 2), qrSize + (padding * 2));
+                  ctx.fillRect(qrX - 5, qrY - 5, qrSize + 10, qrSize + 10);
                   ctx.drawImage(loadedQr, qrX, qrY, qrSize, qrSize);
 
                   ctx.fillStyle = "rgba(56, 189, 248, 0.95)";
                   var fontBrandSize = Math.max(13, Math.round(targetW * 0.024));
                   ctx.font = 'bold ' + fontBrandSize + 'px sans-serif';
                   ctx.textAlign = "left";
-                  ctx.textBaseline = "middle";
                   ctx.fillText(firmaMarca, qrX + qrSize + 14, baseY - 8);
 
                   ctx.fillStyle = "#94a3b8";
@@ -1162,12 +1059,11 @@
         } catch (err) {
           ultimoError = err;
           if (intento < maxIntentos) {
-            var esperaMs = intento * 2500;
             if (statusEl) {
               statusEl.style.color = "#fbbf24";
               statusEl.innerText = "📶 Señal débil, reintentando (" + intento + "/" + (maxIntentos - 1) + ")...";
             }
-            await new Promise(function(r) { setTimeout(r, esperaMs); });
+            await new Promise(function(r) { setTimeout(r, intento * 2500); });
             if (statusEl) statusEl.style.color = "#38bdf8";
           }
         }
@@ -1187,13 +1083,11 @@
       var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       var timeoutId = controller ? setTimeout(function() { controller.abort(); }, timeoutMs) : null;
 
-      return fetch(SCRIPT_URL, {
+      return fetch(getCleanScriptUrl(), {
         method: "POST",
         mode: "no-cors",
         signal: controller ? controller.signal : undefined,
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       }).then(function(res) {
         if (timeoutId) clearTimeout(timeoutId);
