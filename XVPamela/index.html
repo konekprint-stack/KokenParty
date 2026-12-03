@@ -608,7 +608,7 @@
     // -------------------------------------------------------------
     // CONEXIÓN JSONP LIMPIA
     // -------------------------------------------------------------
-    function fetchJSONP(params) {
+   function fetchJSONP(params) {
       return new Promise(function(resolve, reject) {
         var callbackName = 'cb_' + Math.round(1000000 * Math.random());
         var script = document.createElement('script');
@@ -639,6 +639,10 @@
           if (script.parentNode) script.parentNode.removeChild(script);
           reject(new Error("Verifica que la implementación de Apps Script esté en 'Cualquier usuario'."));
         };
+
+        // Fuerza petición anónima sin cookies de Google (evita bloqueo por cuentas múltiples)
+        script.crossOrigin = "anonymous";
+        script.referrerPolicy = "no-referrer";
 
         var cleanUrl = getCleanScriptUrl();
         var sep = cleanUrl.indexOf('?') >= 0 ? '&' : '?';
